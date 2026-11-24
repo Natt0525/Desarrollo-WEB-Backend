@@ -7,6 +7,9 @@ export type CampoFormulario = {
   maximo?: number
   opciones?: string[]
   valor?: string | number
+  multiple?: boolean
+  accept?: string
+  grupo?: string
 }
 
-export type ModuloAdmin = 'celulares' | 'pantallas'
+export type ModuloAdmin = 'celulares' | 'pantallas' | 'clientes' | 'tecnicos' | 'ganancias'

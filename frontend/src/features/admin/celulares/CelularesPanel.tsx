@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import sinFoto from '../../../assets/no-photo.svg'
 import { NavegacionAdmin } from '../compartido/NavegacionAdmin'
 import FormularioTaller from '../compartido/FormularioTaller'
 import { useEstadoTemporal } from '../compartido/estadoTemporal'
-import { crearCodigo, leerImagen, leerTexto, moneda, normalizarTelefono } from '../compartido/formatos'
+import { crearCodigo, leerImagenes, leerTexto, moneda, normalizarTelefono } from '../compartido/formatos'
 import type { ModuloAdmin } from '../compartido/tipos'
 import { camposCelular } from './camposCelular'
 import { celularesIniciales } from './datosCelulares'
@@ -15,11 +15,15 @@ type Propiedades = {
   alSalir: () => void
 }
 
+type CampoVenta = 'cliente' | 'telefono' | 'precioVenta'
+type ErroresVenta = Partial<Record<CampoVenta | 'general', string>>
+
 const estados: Array<'Todos' | EstadoCelular> = ['Todos', 'Disponible', 'Reservado', 'Vendido']
 
 function crearCelular(datos: FormData): Celular {
   const notas = leerTexto(datos, 'notas')
   const componente = (nombre: string, campo: string) => `${nombre}: ${leerTexto(datos, campo)}`
+  const imagenes = leerImagenes(datos, 'imagenes', [sinFoto])
 
   return {
     id: crearCodigo('ZT'),
@@ -32,7 +36,8 @@ function crearCelular(datos: FormData): Celular {
     precio: Number(leerTexto(datos, 'precio')),
     costo: Number(leerTexto(datos, 'costo')),
     estado: 'Disponible',
-    imagen: leerImagen(datos, sinFoto),
+    imagen: imagenes[0],
+    imagenes,
     componentes: [
       componente('Glass', 'glass'),
       componente('Pantalla', 'pantalla'),
@@ -59,14 +64,75 @@ export default function CelularesPanel({ alCambiarModulo, alSalir }: Propiedades
   const [aviso, setAviso] = useState('')
   const [vista, setVista] = useState<VistaCelular>(null)
   const [registrando, setRegistrando] = useState(false)
+  const [editando, setEditando] = useState(false)
+  const [ajustandoStock, setAjustandoStock] = useState(false)
+  const [fotoSeleccionada, setFotoSeleccionada] = useState<string | null>(null)
+  const [erroresVenta, setErroresVenta] = useState<ErroresVenta>({})
+  const shellRef = useRef<HTMLElement>(null)
+  const drawerRef = useRef<HTMLElement>(null)
+  const origenVistaRef = useRef<HTMLElement | null>(null)
   const [notas, setNotas] = useEstadoTemporal<Record<string, string>>(
     'notasCelulares',
     Object.fromEntries(celularesIniciales.map((celular) => [celular.id, celular.notas])),
   )
 
   const cerrarRegistro = useCallback(() => setRegistrando(false), [])
+  const cerrarVista = useCallback(() => {
+    setVista(null)
+    setErroresVenta({})
+  }, [])
   const celular = celulares.find((item) => item.id === seleccionadoId) ?? celulares[0]
+  const imagenesCelular = celular.imagenes?.length ? celular.imagenes : [celular.imagen]
+  const fotoActiva = fotoSeleccionada && imagenesCelular.includes(fotoSeleccionada)
+    ? fotoSeleccionada
+    : imagenesCelular[0]
   const disponibles = celulares.filter((item) => item.estado === 'Disponible').length
+  const dialogoAbierto = Boolean(vista)
+
+  const abrirVista = (siguienteVista: Exclude<VistaCelular, null>) => {
+    if (!vista) origenVistaRef.current = document.activeElement as HTMLElement | null
+    setVista(siguienteVista)
+  }
+
+  const camposEdicion = useMemo(() => {
+    const componente = (nombre: string) => celular.componentes
+      .find((dato) => dato.startsWith(`${nombre}: `))
+      ?.slice(nombre.length + 2) ?? 'Pendiente de verificar'
+    const valores: Record<string, string | number | undefined> = {
+      modelo: celular.modelo,
+      almacenamiento: celular.almacenamiento,
+      ram: celular.ram,
+      color: celular.color,
+      estadoEstetico: celular.estadoEstetico,
+      bateria: celular.bateria,
+      precio: celular.precio,
+      costo: celular.costo,
+      imei: celular.imei,
+      red: celular.red,
+      garantia: celular.garantia,
+      accesorios: celular.accesorios,
+      glass: componente('Glass'),
+      pantalla: componente('Pantalla'),
+      bateriaComponente: componente('Batería'),
+      notas: notas[celular.id] ?? celular.notas,
+      imagenes: undefined,
+    }
+
+    return camposCelular.map((campo) => ({
+      ...campo,
+      etiqueta: campo.nombre === 'imagenes'
+        ? 'Nuevas fotografías · opcional, reemplazan las actuales (máximo 5)'
+        : campo.etiqueta,
+      valor: valores[campo.nombre],
+    }))
+  }, [celular, notas])
+
+  const camposStock = useMemo(() => ([{
+    nombre: 'estado',
+    etiqueta: 'Nuevo estado · un equipo vendido puede volver al inventario',
+    opciones: ['Disponible', 'Reservado', 'Vendido'],
+    valor: celular.estado,
+  }]), [celular.estado])
 
   const filtrados = useMemo(() => celulares.filter((item) => {
     const texto = `${item.modelo} ${item.almacenamiento} ${item.id}`.toLowerCase()
@@ -74,16 +140,43 @@ export default function CelularesPanel({ alCambiarModulo, alSalir }: Propiedades
   }), [busqueda, celulares, filtro])
 
   useEffect(() => {
-    if (!vista) return
+    if (!dialogoAbierto) return
     const desbordeAnterior = document.body.style.overflow
+    const fondo = [...(shellRef.current?.querySelectorAll<HTMLElement>('.sales-rail, .sales-workspace') ?? [])]
     document.body.style.overflow = 'hidden'
-    const cerrarConEscape = (evento: KeyboardEvent) => evento.key === 'Escape' && setVista(null)
-    window.addEventListener('keydown', cerrarConEscape)
+    fondo.forEach((elemento) => elemento.setAttribute('inert', ''))
+    window.requestAnimationFrame(() => drawerRef.current?.querySelector<HTMLElement>('button')?.focus())
+
+    const controlarTeclado = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') {
+        cerrarVista()
+        return
+      }
+      if (evento.key !== 'Tab') return
+
+      const selector = 'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href]'
+      const controles = [...(drawerRef.current?.querySelectorAll<HTMLElement>(selector) ?? [])]
+        .filter((control) => control.getClientRects().length > 0)
+      const primero = controles[0]
+      const ultimo = controles.at(-1)
+
+      if (evento.shiftKey && document.activeElement === primero) {
+        evento.preventDefault()
+        ultimo?.focus()
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault()
+        primero?.focus()
+      }
+    }
+
+    window.addEventListener('keydown', controlarTeclado)
     return () => {
       document.body.style.overflow = desbordeAnterior
-      window.removeEventListener('keydown', cerrarConEscape)
+      fondo.forEach((elemento) => elemento.removeAttribute('inert'))
+      window.removeEventListener('keydown', controlarTeclado)
+      origenVistaRef.current?.focus()
     }
-  }, [vista])
+  }, [dialogoAbierto, cerrarVista])
 
   const registrar = (datos: FormData) => {
     const imei = leerTexto(datos, 'imei')
@@ -100,35 +193,119 @@ export default function CelularesPanel({ alCambiarModulo, alSalir }: Propiedades
     setAviso('Celular registrado en esta sesión.')
   }
 
+  const editarCelular = (datos: FormData) => {
+    const imei = leerTexto(datos, 'imei')
+    if (!/^\d{15}$/.test(imei)) throw new Error('El IMEI debe contener 15 dígitos.')
+    if (celulares.some((item) => item.id !== celular.id && item.imei === imei)) {
+      throw new Error('Ese IMEI ya está registrado en otro equipo.')
+    }
+
+    const cambios = crearCelular(datos)
+    const archivos = datos
+      .getAll('imagenes')
+      .filter((archivo): archivo is File => archivo instanceof File && archivo.size > 0)
+    const imagenesActuales = celular.imagenes?.length ? celular.imagenes : [celular.imagen]
+    const imagenes = archivos.length === 0 ? imagenesActuales : (cambios.imagenes ?? [cambios.imagen])
+    const actualizado: Celular = {
+      ...cambios,
+      id: celular.id,
+      estado: celular.estado,
+      imagen: imagenes[0],
+      imagenes,
+    }
+
+    setCelulares((actuales) => actuales.map((item) => item.id === celular.id ? actualizado : item))
+    setNotas((actuales) => ({ ...actuales, [celular.id]: actualizado.notas }))
+    setEditando(false)
+    setAviso(`Datos de ${actualizado.modelo} actualizados temporalmente.`)
+  }
+
+  const ajustarDisponibilidad = (datos: FormData) => {
+    const estado = leerTexto(datos, 'estado') as EstadoCelular
+    if (!estados.includes(estado)) throw new Error('Selecciona un estado válido.')
+
+    setCelulares((actuales) => actuales.map((item) => item.id === celular.id ? { ...item, estado } : item))
+    setAjustandoStock(false)
+    setAviso(`${celular.modelo} ahora figura como ${estado.toLowerCase()}.`)
+  }
+
   const seleccionar = (id: string) => {
     setSeleccionadoId(id)
-    if (window.matchMedia('(max-width: 1050px)').matches) setVista('ficha')
+    if (window.matchMedia('(max-width: 1050px)').matches) abrirVista('ficha')
+  }
+
+  const limpiarErrorVenta = (campo: CampoVenta) => {
+    setErroresVenta((actuales) => {
+      const siguientes = { ...actuales }
+      delete siguientes[campo]
+      delete siguientes.general
+      return siguientes
+    })
+  }
+
+  const abrirEdicion = () => {
+    cerrarVista()
+    setEditando(true)
+  }
+
+  const abrirAjusteStock = () => {
+    cerrarVista()
+    setAjustandoStock(true)
   }
 
   const vender = (evento: React.FormEvent<HTMLFormElement>) => {
     evento.preventDefault()
-    const datos = new FormData(evento.currentTarget)
+    const formulario = evento.currentTarget
+    const datos = new FormData(formulario)
     const cliente = leerTexto(datos, 'cliente')
     const telefono = leerTexto(datos, 'telefono')
     const precio = Number(leerTexto(datos, 'precioVenta'))
 
-    if (!cliente || normalizarTelefono(telefono).length < 7 || !Number.isFinite(precio) || precio <= 0 || celular.estado === 'Vendido') {
-      setAviso('Revisa el cliente, teléfono y precio.')
-      setVista(null)
+    const nuevosErrores: ErroresVenta = {}
+    if (!cliente) nuevosErrores.cliente = 'Ingresa el nombre del cliente.'
+    if (normalizarTelefono(telefono).length < 7) nuevosErrores.telefono = 'Ingresa un teléfono válido de al menos 7 dígitos.'
+    if (!Number.isFinite(precio) || precio <= 0) nuevosErrores.precioVenta = 'Ingresa un precio mayor a cero.'
+    if (celular.estado === 'Vendido') nuevosErrores.general = 'Este equipo ya fue vendido y no puede registrarse nuevamente.'
+
+    if (Object.keys(nuevosErrores).length) {
+      setErroresVenta(nuevosErrores)
+      const primerCampo = (['cliente', 'telefono', 'precioVenta'] as CampoVenta[]).find((campo) => nuevosErrores[campo])
+      window.requestAnimationFrame(() => {
+        if (primerCampo) (formulario.elements.namedItem(primerCampo) as HTMLElement | null)?.focus()
+      })
       return
     }
 
+    setErroresVenta({})
     setCelulares((actuales) => actuales.map((item) => (
       item.id === celular.id ? { ...item, estado: 'Vendido', precio } : item
     )))
     setAviso(`Venta registrada: ${celular.modelo} para ${cliente}, Bs ${moneda.format(precio)}. Se guardará definitivamente al conectar el backend.`)
-    setVista(null)
+    cerrarVista()
   }
 
   const ficha = (
     <>
       <div className="detail-hero">
-        <img src={celular.imagen} alt={`${celular.modelo} ${celular.color}`} />
+        <div className="phone-photo-gallery">
+          <img className="phone-photo-main" src={fotoActiva} alt={`${celular.modelo} ${celular.color}`} />
+          {imagenesCelular.length > 1 && (
+            <div className="phone-photo-thumbnails" aria-label="Fotografías del equipo">
+              {imagenesCelular.map((imagen, indice) => (
+                <button
+                  className={fotoActiva === imagen ? 'active' : ''}
+                  type="button"
+                  key={`${imagen}-${indice}`}
+                  aria-label={`Ver fotografía ${indice + 1}`}
+                  aria-pressed={fotoActiva === imagen}
+                  onClick={() => setFotoSeleccionada(imagen)}
+                >
+                  <img src={imagen} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div><span>{celular.estado}</span><b>Bs {moneda.format(celular.precio)}</b><small>{celular.color} · {celular.estadoEstetico}</small></div>
       </div>
       <div className="spec-sheet">
@@ -142,19 +319,23 @@ export default function CelularesPanel({ alCambiarModulo, alSalir }: Propiedades
         <p><span>Accesorios</span><b>{celular.accesorios}</b></p>
       </div>
       <div className="detail-note"><span>Nota interna</span><p>{notas[celular.id]}</p></div>
-      <button className="drawer-primary" type="button" disabled={celular.estado === 'Vendido'} onClick={() => setVista('venta')}>
+      <div className="drawer-management-actions">
+        <button type="button" onClick={abrirEdicion}>Editar equipo</button>
+        <button type="button" onClick={abrirAjusteStock}>Ajustar stock</button>
+      </div>
+      <button className="drawer-primary" type="button" disabled={celular.estado === 'Vendido'} onClick={() => abrirVista('venta')}>
         {celular.estado === 'Vendido' ? 'Este equipo ya fue vendido' : 'Vender este equipo'}
       </button>
     </>
   )
 
   return (
-    <main className="sales-shell">
-      <NavegacionAdmin activo="celulares" alCambiar={alCambiarModulo} alSalir={alSalir} />
+    <main className="sales-shell phone-shell" ref={shellRef}>
+      <NavegacionAdmin activo="celulares" alCambiar={alCambiarModulo} alSalir={alSalir} iconosSvg />
 
       <section className="sales-workspace">
         <header className="sales-topbar">
-          <div><p>Inventario de celulares</p><span>{disponibles} equipos disponibles hoy</span></div>
+          <div><h1>Inventario de celulares</h1><span>{disponibles} equipos disponibles hoy</span></div>
           <div className="sales-top-actions"><button type="button" onClick={() => setRegistrando(true)}>+ Registrar celular</button><button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button></div>
         </header>
 
@@ -168,25 +349,59 @@ export default function CelularesPanel({ alCambiarModulo, alSalir }: Propiedades
         {aviso && <div className="dashboard-notice" role="status"><span>{aviso}</span><button type="button" onClick={() => setAviso('')}>Cerrar</button></div>}
 
         <div className="sales-grid">
-          <section className="inventory-ledger" aria-label="Equipos registrados">
-            <div className="ledger-head"><span>Equipo</span><span>Estado</span><span>Batería</span><span>Precio</span></div>
-            {filtrados.length ? filtrados.map((item) => (
-              <button className={`ledger-row ${celular.id === item.id ? 'selected' : ''}`} aria-pressed={celular.id === item.id} type="button" key={item.id} onClick={() => seleccionar(item.id)}>
-                <span className="device-name"><small>{item.id}</small><b>{item.modelo}</b><em>{item.almacenamiento} · {item.color}</em></span>
-                <span><i className={`status-dot ${item.estado.toLowerCase()}`} />{item.estado}</span>
-                <span className="battery-value"><b>{item.bateria}%</b><i><u style={{ width: `${item.bateria}%` }} /></i></span>
-                <span className="row-price"><b>Bs {moneda.format(item.precio)}</b><small>Ver ficha →</small></span>
-              </button>
-            )) : <div className="inventory-empty"><b>No encontramos equipos.</b><span>Prueba otra marca, modelo o estado.</span></div>}
+          <section className="phone-inventory-table" aria-labelledby="inventario-celulares-titulo">
+            <h2 className="sr-only" id="inventario-celulares-titulo">Equipos registrados</h2>
+            {filtrados.length ? (
+              <table className="inventory-ledger">
+                <caption className="sr-only">Inventario de celulares filtrado por equipo, estado, batería y precio</caption>
+                <thead>
+                  <tr className="ledger-head"><th scope="col">Equipo</th><th scope="col">Estado</th><th scope="col">Batería</th><th scope="col">Precio</th></tr>
+                </thead>
+                <tbody>
+                  {filtrados.map((item) => (
+                    <tr className={`ledger-row ${celular.id === item.id ? 'selected' : ''}`} key={item.id}>
+                      <th className="device-name" scope="row">
+                        <button type="button" aria-pressed={celular.id === item.id} onClick={() => seleccionar(item.id)}>
+                          <small>{item.id}</small><b>{item.modelo}</b><em>{item.almacenamiento} · {item.color}</em>
+                          {celular.id === item.id && <span className="selection-mark">Seleccionado</span>}
+                        </button>
+                      </th>
+                      <td data-label="Estado"><span><i className={`status-dot ${item.estado.toLowerCase()}`} aria-hidden="true" />{item.estado}</span></td>
+                      <td className="battery-value" data-label="Batería"><b>{item.bateria}%</b><i aria-hidden="true"><u style={{ width: `${item.bateria}%` }} /></i></td>
+                      <td className="row-price" data-label="Precio"><b>Bs {moneda.format(item.precio)}</b><button type="button" onClick={() => seleccionar(item.id)}>Ver ficha</button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : <div className="inventory-ledger inventory-empty"><b>No encontramos equipos.</b><span>Prueba otra marca, modelo o estado.</span></div>}
           </section>
 
           <aside className="device-passport" aria-label={`Ficha de ${celular.modelo}`}>
-            <div className="passport-photo"><img src={celular.imagen} alt={`${celular.modelo} ${celular.color}, imagen de referencia del modelo`} /><span>{celular.estado}</span><small>FOTO DE REFERENCIA · VERIFICAR UNIDAD</small></div>
-            <div className="passport-title"><div><span>{celular.id}</span><h1>{celular.modelo}</h1><p>{celular.ram} RAM · {celular.almacenamiento} · {celular.color} · Estado {celular.estadoEstetico}</p></div></div>
+            <div className="passport-photo">
+              <img className="phone-photo-main" src={fotoActiva} alt={`${celular.modelo} ${celular.color}`} />
+              <span>{celular.estado}</span>
+              {imagenesCelular.length > 1 && (
+                <div className="phone-photo-thumbnails" aria-label="Fotografías del equipo">
+                  {imagenesCelular.map((imagen, indice) => (
+                    <button
+                      className={fotoActiva === imagen ? 'active' : ''}
+                      type="button"
+                      key={`${imagen}-${indice}`}
+                      aria-label={`Ver fotografía ${indice + 1}`}
+                      aria-pressed={fotoActiva === imagen}
+                      onClick={() => setFotoSeleccionada(imagen)}
+                    >
+                      <img src={imagen} alt="" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="passport-title"><div><span>{celular.id}</span><h2>{celular.modelo}</h2><p>{celular.ram} RAM · {celular.almacenamiento} · {celular.color} · Estado {celular.estadoEstetico}</p></div></div>
             <div className="passport-price"><span>Precio publicado</span><b>Bs {moneda.format(celular.precio)}</b></div>
-            <div className="passport-actions"><button type="button" onClick={() => setVista('ficha')}>Ficha completa</button><button className="sell-device" type="button" disabled={celular.estado === 'Vendido'} onClick={() => setVista('venta')}>{celular.estado === 'Vendido' ? 'Equipo vendido' : 'Vender equipo'}</button></div>
+            <div className="passport-actions phone-management-actions"><button type="button" onClick={() => abrirVista('ficha')}>Ficha completa</button><button type="button" onClick={abrirEdicion}>Editar equipo</button><button type="button" onClick={abrirAjusteStock}>Ajustar stock</button><button className="sell-device" type="button" disabled={celular.estado === 'Vendido'} onClick={() => abrirVista('venta')}>{celular.estado === 'Vendido' ? 'Equipo vendido' : 'Vender equipo'}</button></div>
             <dl className="inspection-grid"><div><dt>Batería</dt><dd>{celular.bateria}%</dd></div><div><dt>Red</dt><dd>{celular.red}</dd></div><div><dt>Garantía</dt><dd>{celular.garantia}</dd></div><div><dt>Incluye</dt><dd>{celular.accesorios}</dd></div></dl>
-            <div className="repair-record"><h2>Historial de componentes</h2>{celular.componentes.map((dato) => <p key={dato}><i />{dato}</p>)}</div>
+            <div className="repair-record"><h3>Historial de componentes</h3>{celular.componentes.map((dato) => <p key={dato}><i aria-hidden="true" />{dato}</p>)}</div>
             <div className="notes-record"><label htmlFor={`notas-${celular.id}`}>Notas internas</label><textarea id={`notas-${celular.id}`} value={notas[celular.id] ?? ''} onChange={(evento) => setNotas((actuales) => ({ ...actuales, [celular.id]: evento.target.value }))} /><button type="button" onClick={() => setAviso(`Notas de ${celular.modelo} guardadas temporalmente.`)}>Guardar notas</button></div>
             <div className="private-record"><span>Dato privado</span><b>IMEI {celular.imei}</b><small>Visible solo para personal autorizado</small></div>
           </aside>
@@ -194,16 +409,23 @@ export default function CelularesPanel({ alCambiarModulo, alSalir }: Propiedades
       </section>
 
       {vista && (
-        <div className="device-overlay" role="dialog" aria-modal="true" aria-labelledby="detalle-celular-titulo">
-          <button className="overlay-backdrop" type="button" onClick={() => setVista(null)} aria-label="Cerrar ventana" />
-          <section className={`detail-drawer ${vista === 'venta' ? 'sale-drawer' : ''}`}>
-            <header><div><span>{celular.id}</span><h2 id="detalle-celular-titulo">{vista === 'venta' ? 'Registrar venta' : celular.modelo}</h2><p>{vista === 'venta' ? `${celular.modelo} · ${celular.almacenamiento}` : 'Características del modelo y estado de esta unidad'}</p></div><button type="button" onClick={() => setVista(null)} aria-label="Cerrar">×</button></header>
+        <div className="device-overlay" role="dialog" aria-modal="true" aria-labelledby="detalle-celular-titulo" aria-describedby="detalle-celular-descripcion">
+          <button className="overlay-backdrop" type="button" onClick={cerrarVista} aria-label="Cerrar ventana" />
+          <section className={`detail-drawer ${vista === 'venta' ? 'sale-drawer' : ''}`} ref={drawerRef}>
+            <header>
+              <div><span>{celular.id}</span><h2 id="detalle-celular-titulo">{vista === 'venta' ? 'Registrar venta' : celular.modelo}</h2><p id="detalle-celular-descripcion">{vista === 'venta' ? `${celular.modelo} · ${celular.almacenamiento}` : 'Características del modelo y estado de esta unidad'}</p></div>
+              <button type="button" onClick={cerrarVista} aria-label="Cerrar panel">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </header>
             {vista === 'ficha' ? ficha : (
-              <form className="sale-form" onSubmit={vender}>
+              <form className="sale-form" onSubmit={vender} noValidate>
                 <div className="sale-summary"><img src={celular.imagen} alt="" /><div><b>{celular.modelo}</b><span>{celular.almacenamiento} · {celular.color}</span><strong>Bs {moneda.format(celular.precio)}</strong></div></div>
-                <label><span>Cliente</span><input name="cliente" placeholder="Nombre completo" required /></label>
-                <label><span>Teléfono</span><input name="telefono" type="tel" placeholder="Número de contacto" required /></label>
-                <label><span>Precio final en Bs</span><input name="precioVenta" type="number" min="0.01" step="0.01" defaultValue={celular.precio} required /></label>
+                {Object.keys(erroresVenta).length > 0 && <p className="sale-form-error" role="alert">Revisa los campos marcados para continuar.</p>}
+                <label><span>Cliente</span><input name="cliente" placeholder="Nombre completo" required aria-invalid={Boolean(erroresVenta.cliente)} aria-describedby={erroresVenta.cliente ? 'error-venta-cliente' : undefined} onChange={() => limpiarErrorVenta('cliente')} />{erroresVenta.cliente && <small className="sale-field-error" id="error-venta-cliente">{erroresVenta.cliente}</small>}</label>
+                <label><span>Teléfono</span><input name="telefono" type="tel" placeholder="Número de contacto" required aria-invalid={Boolean(erroresVenta.telefono)} aria-describedby={erroresVenta.telefono ? 'error-venta-telefono' : undefined} onChange={() => limpiarErrorVenta('telefono')} />{erroresVenta.telefono && <small className="sale-field-error" id="error-venta-telefono">{erroresVenta.telefono}</small>}</label>
+                <label><span>Precio final en Bs</span><input name="precioVenta" type="number" min="0.01" step="0.01" defaultValue={celular.precio} required aria-invalid={Boolean(erroresVenta.precioVenta)} aria-describedby={erroresVenta.precioVenta ? 'error-venta-precio' : undefined} onChange={() => limpiarErrorVenta('precioVenta')} />{erroresVenta.precioVenta && <small className="sale-field-error" id="error-venta-precio">{erroresVenta.precioVenta}</small>}</label>
+                {erroresVenta.general && <p className="sale-field-error">{erroresVenta.general}</p>}
                 <label><span>Método de pago</span><select name="metodoPago" defaultValue="Efectivo"><option>Efectivo</option><option>Transferencia</option><option>QR</option><option>Mixto</option></select></label>
                 <label><span>Notas de la venta</span><textarea name="notasVenta" placeholder="Accesorios entregados, garantía u observaciones" /></label>
                 <label className="sale-check"><input type="checkbox" required /><span>Confirmo que el IMEI y el estado del equipo fueron verificados.</span></label>
@@ -215,7 +437,9 @@ export default function CelularesPanel({ alCambiarModulo, alSalir }: Propiedades
         </div>
       )}
 
-      {registrando && <FormularioTaller titulo="Registrar celular" campos={camposCelular} alCerrar={cerrarRegistro} alGuardar={registrar} />}
+      {registrando && <FormularioTaller titulo="Registrar celular" campos={camposCelular} alCerrar={cerrarRegistro} alGuardar={registrar} agrupar gestionarFoco />}
+      {editando && <FormularioTaller titulo={`Editar ${celular.modelo}`} campos={camposEdicion} alCerrar={() => setEditando(false)} alGuardar={editarCelular} agrupar gestionarFoco />}
+      {ajustandoStock && <FormularioTaller titulo="Cambiar estado del equipo" campos={camposStock} alCerrar={() => setAjustandoStock(false)} alGuardar={ajustarDisponibilidad} gestionarFoco />}
     </main>
   )
 }

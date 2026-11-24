@@ -5,6 +5,7 @@ import './styles/site.css'
 const AccesoAdmin = lazy(() => import('./features/admin/acceso/AccesoAdmin'))
 const PanelAdmin = lazy(() => import('./features/admin/PanelAdmin'))
 const CatalogoCelulares = lazy(() => import('./features/public/celulares/CatalogoCelulares'))
+const CatalogoPantallas = lazy(() => import('./features/public/pantallas/CatalogoPantallas'))
 
 function limpiarRuta(ruta: string) {
   if (window.location.hash === ruta) {
@@ -16,9 +17,13 @@ function App() {
   const [accesoAbierto, setAccesoAbierto] = useState(() => window.location.hash === '#administracion')
   const [panelAbierto, setPanelAbierto] = useState(() => window.location.hash === '#inventario')
   const [catalogoAbierto, setCatalogoAbierto] = useState(() => window.location.hash === '#celulares-disponibles')
+  const [pantallasAbiertas, setPantallasAbiertas] = useState(() => window.location.hash === '#pantallas-disponibles')
 
   useEffect(() => {
-    const actualizarVistaPublica = () => setCatalogoAbierto(window.location.hash === '#celulares-disponibles')
+    const actualizarVistaPublica = () => {
+      setCatalogoAbierto(window.location.hash === '#celulares-disponibles')
+      setPantallasAbiertas(window.location.hash === '#pantallas-disponibles')
+    }
     window.addEventListener('hashchange', actualizarVistaPublica)
     return () => window.removeEventListener('hashchange', actualizarVistaPublica)
   }, [])
@@ -56,6 +61,14 @@ function App() {
     return (
       <Suspense fallback={<div className="admin-loading" role="status">Cargando celulares disponibles…</div>}>
         <CatalogoCelulares />
+      </Suspense>
+    )
+  }
+
+  if (pantallasAbiertas) {
+    return (
+      <Suspense fallback={<div className="admin-loading" role="status">Cargando pantallas disponibles.</div>}>
+        <CatalogoPantallas />
       </Suspense>
     )
   }

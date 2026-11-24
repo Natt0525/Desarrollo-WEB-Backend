@@ -18,6 +18,7 @@ export type Celular = {
   costo: number
   estado: EstadoCelular
   imagen: string
+  imagenes?: string[]
   componentes: string[]
   red: string
   garantia: string

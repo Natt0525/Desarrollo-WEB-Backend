@@ -12,7 +12,7 @@ El objeto explicativo es una estación de diagnóstico fotográfica. El usuario 
 - Hero con identificación, título, explicación, acciones y tres datos operativos.
 - Franja de compromisos, proceso en tres fases y servicios visuales.
 - Tarjeta de seguimiento con equipo, diagnóstico, precio enviado, aprobación pendiente, siguiente paso y tiempo estimado.
-- Sección de servicios con acceso directo al catálogo público de celulares de medio uso.
+- Sección de servicios con acceso directo a los catálogos públicos de celulares de medio uso y pantallas.
 - Sección de contacto y pie de página.
 
 ## Movimiento

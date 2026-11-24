@@ -4,11 +4,12 @@ El proyecto separa la documentación, las referencias visuales, el frontend y el
 
 ## Frontend
 
-`frontend/src/App.tsx` controla el cambio entre la portada pública, el catálogo público de celulares, el acceso administrativo y el espacio de trabajo privado. Las vistas secundarias se cargan de forma diferida.
+`frontend/src/App.tsx` controla el cambio entre la portada pública, los catálogos públicos de celulares y pantallas, el acceso administrativo y el espacio de trabajo privado. Las vistas secundarias se cargan de forma diferida.
 
 - `assets/`: imágenes utilizadas por la interfaz, agrupadas por finalidad.
 - `features/public/inicio/`: portada pública, contenido editorial y anatomía fotográfica.
 - `features/public/celulares/`: catálogo público, datos publicados y estilos exclusivos de los celulares de medio uso.
+- `features/public/pantallas/`: catálogo público, datos publicados y estilos exclusivos de las pantallas de repuesto.
 - `features/admin/acceso/`: acceso administrativo demostrativo.
 - `features/admin/celulares/`: tipos, datos iniciales, campos y panel de celulares.
 - `features/admin/pantallas/`: tipos, datos iniciales, campos y panel de pantallas.
@@ -30,6 +31,9 @@ El proyecto separa la documentación, las referencias visuales, el frontend y el
 | Cambiar los equipos del catálogo público | `features/public/celulares/datosCelularesPublicos.ts` |
 | Cambiar la composición o los textos del catálogo | `features/public/celulares/CatalogoCelulares.tsx` |
 | Cambiar la apariencia del catálogo | `features/public/celulares/catalogoCelulares.css` |
+| Cambiar las pantallas del catálogo público | `features/public/pantallas/datosPantallasPublicas.ts` |
+| Cambiar la composición o búsqueda de pantallas | `features/public/pantallas/CatalogoPantallas.tsx` |
+| Cambiar la apariencia del catálogo de pantallas | `features/public/pantallas/catalogoPantallas.css` |
 | Añadir un módulo administrativo | `features/admin/PanelAdmin.tsx` y `features/admin/compartido/NavegacionAdmin.tsx` |
 | Cambiar datos iniciales de celulares | `features/admin/celulares/datosCelulares.ts` |
 | Cambiar campos del formulario de celulares | `features/admin/celulares/camposCelular.ts` |

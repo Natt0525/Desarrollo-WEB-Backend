@@ -26,3 +26,32 @@ export function leerImagen(datos: FormData, imagenAlternativa: string) {
 
   return URL.createObjectURL(archivo)
 }
+
+export function leerImagenes(
+  datos: FormData,
+  campo = 'imagenes',
+  imagenesAlternativas: string[] = [],
+) {
+  const archivos = datos
+    .getAll(campo)
+    .filter((archivo): archivo is File => archivo instanceof File && archivo.size > 0)
+
+  if (archivos.length === 0) return imagenesAlternativas
+  if (archivos.length > 5) {
+    throw new Error('Puedes subir como máximo 5 fotografías por equipo.')
+  }
+
+  const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp']
+
+  archivos.forEach((archivo) => {
+    if (!tiposPermitidos.includes(archivo.type)) {
+      throw new Error('Las fotografías deben estar en formato JPG, PNG o WebP.')
+    }
+
+    if (archivo.size > 3 * 1024 * 1024) {
+      throw new Error('Cada fotografía debe pesar 3 MB o menos.')
+    }
+  })
+
+  return archivos.map((archivo) => URL.createObjectURL(archivo))
+}

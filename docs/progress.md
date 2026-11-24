@@ -2,7 +2,7 @@
 
 Este documento registra el avance confirmado de la implementación.
 
-Última actualización: 23 de noviembre de 2026.
+Última actualización: 24 de noviembre de 2026.
 
 ## Experiencia visual e interacción 3D
 
@@ -49,18 +49,44 @@ Este documento registra el avance confirmado de la implementación.
 - Se redujeron el espacio superior, la escala del encabezado y el tamaño visual de las imágenes para mejorar la proporción general.
 - La vista se adapta a tablet y móvil sin perder la jerarquía de estado, precio ni acción.
 
+## Catálogo público de pantallas
+
+- Se creó la vista pública `#pantallas-disponibles`, cargada de forma diferida desde `App.tsx`.
+- La tarjeta `Venta de pantallas` de la portada abre el catálogo mediante la acción `Ver pantallas`.
+- Se publicaron seis referencias con fotografía, marca, modelo, códigos compatibles, tecnología, presentación, tipo de panel, calidad, stock y precio en bolivianos.
+- La búsqueda acepta marca, modelo o código compatible y puede combinarse con filtros para AMOLED, Incell y LCD.
+- Las referencias con stock aparecen primero y las agotadas se mantienen visibles al final para permitir consultas de reposición.
+- Los estados `Disponible`, `Últimas unidades` y `Agotada` se muestran con texto y color.
+- Cada consulta de WhatsApp incluye la marca, el modelo, el código y el precio de la pantalla seleccionada.
+- El catálogo no expone costo, proveedor, ubicación, cobertura ni notas internas del panel administrativo.
+- En escritorio se muestran dos fichas por fila con altura equilibrada; en tablet y móvil pasan a una sola columna.
+- Se agregaron estado vacío, foco visible, controles táctiles y compatibilidad con movimiento reducido.
+
 ## Panel administrativo frontend
 
-- El panel privado conserva únicamente los módulos de celulares usados y pantallas.
-- Ambos módulos permiten registrar, buscar, filtrar, revisar y vender existencias durante la sesión.
-- Se eliminaron resumen, técnicos, ventas, órdenes y clientes junto con su navegación, componentes, estilos y datos demo exclusivos.
-- La navegación adaptable presenta solo Celulares y Pantallas.
+- Se incorporó nuevamente Clientes como un módulo simple e independiente, sin conexión con los demás módulos ni con el backend.
+- Clientes registra nombre, número y correo opcional; permite buscar, editar, desactivar y reactivar registros durante la sesión.
+- Se incorporó Técnicos con nombre, cargo, especialidad, código automático `TEC001` y baja lógica.
+- Se incorporó Ganancias con planillas diarias, cálculo `Cobrado − Capital` y total acumulado por mes.
+- Ganancias permite seleccionar únicamente técnicos activos del módulo Técnicos y conserva la relación mediante su código.
+- La navegación adaptable presenta Celulares, Pantallas, Clientes, Técnicos y Ganancias.
+- Los módulos administrativos mantienen datos temporales durante la sesión; la persistencia definitiva sigue pendiente del backend.
 - La compilación y el análisis estático finalizan sin errores ni advertencias.
 - La guía de uso y las limitaciones actuales están registradas en `docs/frontend-administration.md`.
+- El módulo de Celulares permite editar equipos, ajustar su estado y devolver unidades vendidas al inventario.
+- Celulares admite hasta cinco fotografías por unidad y muestra una galería de miniaturas sin la leyenda de fotografía de referencia.
+- El formulario de Celulares está agrupado por temas y conserva los datos cuando una validación falla.
+- El inventario de Celulares usa una tabla semántica en escritorio y tarjetas adaptables en móvil.
+- Los paneles de Celulares administran foco inicial, ciclo de tabulación, Escape, fondo inerte y restauración del foco.
+- Celulares aplica la paleta accesible auditada, iconos SVG, estados seleccionados redundantes y controles táctiles de al menos 44 px.
+- La compilación, el lint y el arranque de desarrollo se comprobaron después de estos cambios.
+- El módulo de Pantallas permite editar referencias conservando su código, stock y fotografía actuales.
+- Pantallas permite ajustar manualmente el stock para registrar reposiciones, devoluciones o correcciones posteriores a una venta.
+- La réplica del recorrido de Celulares en Pantallas queda completada hasta el paso 2 de 6.
 
 ## Próxima etapa
 
-- Implementar la auditoría de accesibilidad y color registrada en `docs/admin-accessibility-color-audit.md`.
+- Continuar en Pantallas desde el paso 3 de 6: fotografías, accesibilidad de paneles, agrupación de formularios y adaptación móvil con inventario semántico.
 - Conectar los inventarios de celulares y pantallas a la API NestJS y MySQL.
 - Sustituir el estado temporal por repositorios y servicios del backend.
 - Implementar autenticación, permisos, CAPTCHA, límite de intentos, recuperación de contraseña y registro de accesos.

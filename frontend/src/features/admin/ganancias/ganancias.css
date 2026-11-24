@@ -1,0 +1,191 @@
+.earnings-shell {
+  --earnings-green: #17663f;
+}
+.earnings-shell .sales-rail nav button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.earnings-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.earnings-month {
+  display: grid;
+  gap: 7px;
+  color: var(--client-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.earnings-month input {
+  min-width: 190px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--client-border);
+  border-radius: 0;
+  color: #151922;
+  background: #fff;
+  font: 600 15px/1 var(--display);
+}
+.monthly-total {
+  min-width: 250px;
+  padding: 14px 18px;
+  color: #fff;
+  background: #151b27;
+}
+.monthly-total span,
+.monthly-total small,
+.monthly-total strong { display: block; }
+.monthly-total span { color: #cbd3e0; font-size: 11px; }
+.monthly-total strong { margin-top: 4px; font-size: 27px; letter-spacing: -.04em; }
+.monthly-total small { margin-top: 3px; color: #cbd3e0; font-size: 11px; }
+.earnings-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.day-list,
+.earnings-sheet {
+  border: 1px solid #cbd2dc;
+  background: #fff;
+}
+.day-list > h2 {
+  margin: 0;
+  padding: 17px 16px;
+  border-bottom: 1px solid #d9dee6;
+  font-size: 15px;
+}
+.day-list-buttons { display: grid; }
+.day-list button {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid #d9dee6;
+  color: #202633;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.day-list button:last-child { border-bottom: 0; }
+.day-list button:hover { background: #f4f6f9; }
+.day-list button.active {
+  color: #173b9a;
+  background: #eef2ff;
+  box-shadow: inset 4px 0 #2447b8;
+}
+.day-list button span,
+.day-list button small { display: block; }
+.day-list button span { font-size: 13px; font-weight: 700; }
+.day-list button small { margin-top: 4px; color: var(--client-muted); font-size: 10px; }
+.day-list button b { white-space: nowrap; font-size: 13px; }
+.earnings-sheet > header {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #cbd2dc;
+}
+.earnings-sheet > header h2 { margin: 0; font-size: 18px; }
+.earnings-sheet > header p { margin: 5px 0 0; color: var(--client-muted); font-size: 12px; }
+.daily-gain { text-align: right; }
+.daily-gain span,
+.daily-gain strong { display: block; }
+.daily-gain span { color: var(--client-muted); font-size: 10px; }
+.daily-gain strong { margin-top: 4px; color: var(--earnings-green); font-size: 21px; }
+.earnings-table { width: 100%; border-collapse: collapse; }
+.earnings-table th,
+.earnings-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #d9dee6;
+  text-align: left;
+  font-size: 13px;
+}
+.earnings-table thead th {
+  color: var(--client-muted);
+  background: #f4f6f9;
+  font-size: 11px;
+  font-weight: 650;
+}
+.earnings-table th:first-child,
+.earnings-table td:first-child { width: 55px; text-align: center; }
+.earnings-table .money { text-align: right; white-space: nowrap; }
+.earnings-table .gain { color: var(--earnings-green); font-weight: 750; }
+.earnings-table tfoot th,
+.earnings-table tfoot td {
+  border-bottom: 0;
+  background: #f8f9fb;
+  font-weight: 750;
+}
+.earnings-empty {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  padding: 28px;
+  text-align: center;
+}
+.earnings-empty span { color: var(--client-muted); font-size: 12px; }
+
+@media (max-width: 860px) {
+  .earnings-toolbar { align-items: stretch; }
+  .earnings-layout { grid-template-columns: 1fr; }
+  .day-list-buttons {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(170px, 1fr);
+    overflow-x: auto;
+  }
+  .day-list button { border-right: 1px solid #d9dee6; border-bottom: 0; }
+  .earnings-table thead { display: none; }
+  .earnings-table,
+  .earnings-table tbody,
+  .earnings-table tfoot,
+  .earnings-table tr,
+  .earnings-table th,
+  .earnings-table td { display: block; width: 100%; }
+  .earnings-table tbody tr { padding: 15px 18px; border-bottom: 1px solid #cbd2dc; }
+  .earnings-table tbody th,
+  .earnings-table tbody td {
+    min-height: 36px;
+    padding: 8px 0 8px 42%;
+    border: 0;
+    position: relative;
+    text-align: left;
+  }
+  .earnings-table tbody th::before,
+  .earnings-table tbody td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 38%;
+    color: var(--client-muted);
+    font-size: 10px;
+    font-weight: 650;
+  }
+  .earnings-table tfoot tr { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .earnings-table tfoot th { display: none; }
+  .earnings-table tfoot td { padding: 12px 8px; text-align: center; }
+  .earnings-table tfoot td::before { content: attr(data-label); display: block; margin-bottom: 5px; color: var(--client-muted); font-size: 9px; }
+}
+
+@media (max-width: 560px) {
+  .earnings-toolbar { display: grid; }
+  .earnings-month input,
+  .monthly-total { width: 100%; min-width: 0; }
+  .earnings-sheet > header { align-items: flex-start; }
+}

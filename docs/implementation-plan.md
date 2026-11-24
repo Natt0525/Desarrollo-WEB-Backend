@@ -7,6 +7,7 @@ Estado: completada.
 - Portada pública adaptable y experiencia visual de ZION TECH basada en un flujo real de diagnóstico y reparación.
 - Estación fotográfica de cuatro etapas con controles accesibles, recorrido automático y soporte para movimiento reducido.
 - Catálogo público de celulares de medio uso con equipos disponibles y reservados, orden por disponibilidad y consulta por WhatsApp.
+- Catálogo público de pantallas con búsqueda por modelo o código, filtros por tecnología, stock, compatibilidad y consulta por WhatsApp.
 - Acceso visible al área administrativa y pantalla de login demostrativa.
 - Panel privado enfocado actualmente en los módulos de celulares y pantallas.
 - Formularios, búsqueda, filtros, validaciones y venta temporal durante la sesión.

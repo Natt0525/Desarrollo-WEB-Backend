@@ -1,6 +1,16 @@
 # Escenarios de prueba
 
-Los escenarios actuales cubren únicamente los módulos administrativos de Celulares y Pantallas.
+Los escenarios actuales cubren los catálogos públicos y los módulos administrativos de Celulares y Pantallas.
+
+## Catálogo público de pantallas
+
+1. Abrir `#pantallas-disponibles` desde la tarjeta `Venta de pantallas` de la portada.
+2. Buscar una referencia por marca, modelo y código compatible.
+3. Combinar la búsqueda con los filtros AMOLED, Incell y LCD.
+4. Confirmar que las referencias con stock aparezcan antes que las agotadas.
+5. Revisar tecnología, marco, tipo de panel, unidades y precio sin exponer datos privados.
+6. Abrir la consulta de WhatsApp y comprobar que incluya modelo, código y precio.
+7. Forzar una búsqueda sin resultados, limpiar los filtros y recuperar la lista completa.
 
 ## Celulares
 
@@ -20,7 +30,7 @@ Los escenarios actuales cubren únicamente los módulos administrativos de Celul
 
 ## Diseño adaptable
 
-1. Revisar ambos módulos a 1440, 1024, 768, 390 y 320 píxeles.
+1. Revisar ambos catálogos públicos y ambos módulos administrativos a 1440, 1024, 768, 390 y 320 píxeles.
 2. Comprobar que la navegación muestre únicamente Celulares y Pantallas.
 3. Confirmar que no exista desplazamiento horizontal de la página.
 4. Confirmar que no aparezcan errores de ejecución ni errores en consola.

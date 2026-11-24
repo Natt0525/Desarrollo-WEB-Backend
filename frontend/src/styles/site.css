@@ -288,10 +288,18 @@
 }
 .admin-phone-scene {
   position: absolute;
-  inset: 45px 0 0;
+  inset: 0;
   background:
-    radial-gradient(circle at 52% 39%, rgba(255, 255, 255, 0.96), transparent 38%),
-    radial-gradient(circle at 50% 50%, rgba(96, 116, 177, 0.18), transparent 57%),
+    radial-gradient(
+      circle at 52% 39%,
+      rgba(255, 255, 255, 0.96),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(96, 116, 177, 0.18),
+      transparent 57%
+    ),
     linear-gradient(145deg, #e3e5e7 0%, #c8ccd1 58%, #aeb4bc 100%);
 }
 .admin-phone-scene::before {
@@ -324,7 +332,11 @@
   aspect-ratio: 0.5;
   border: 2px solid rgba(174, 188, 233, 0.72);
   border-radius: 28px;
-  background: linear-gradient(145deg, rgba(47, 75, 168, 0.28), rgba(7, 10, 15, 0.72));
+  background: linear-gradient(
+    145deg,
+    rgba(47, 75, 168, 0.28),
+    rgba(7, 10, 15, 0.72)
+  );
   box-shadow: 24px 28px 60px rgba(0, 0, 0, 0.36);
   transform: rotate(12deg);
 }
