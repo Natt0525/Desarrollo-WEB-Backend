@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { CampoFormulario } from './tipos'
-import '../estilos/formulario.css'
+import './estilos/formulario.css'
 
 type PropiedadesDialogo = {
   titulo: string
@@ -76,27 +76,34 @@ type PropiedadesFormulario = {
   titulo: string
   campos: CampoFormulario[]
   alCerrar: () => void
-  alGuardar: (datos: FormData) => void
+  alGuardar: (datos: FormData) => void | Promise<void>
   agrupar?: boolean
   gestionarFoco?: boolean
 }
 
 export default function FormularioTaller({ titulo, campos, alCerrar, alGuardar, agrupar = false, gestionarFoco = false }: PropiedadesFormulario) {
   const [error, setError] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  const errorRef = useRef<HTMLParagraphElement>(null)
 
-  const guardar = (evento: React.FormEvent<HTMLFormElement>) => {
+  const guardar = async (evento: React.FormEvent<HTMLFormElement>) => {
     evento.preventDefault()
 
     try {
+      setGuardando(true)
+      setError('')
       const datos = new FormData(evento.currentTarget)
       for (const campo of campos) {
         if (campo.obligatorio && !String(datos.get(campo.nombre) ?? '').trim()) {
           throw new Error(`Completa ${campo.etiqueta.toLowerCase()}`)
         }
       }
-      alGuardar(datos)
+      await alGuardar(datos)
     } catch (motivo) {
       setError(motivo instanceof Error ? motivo.message : 'Revisa los datos.')
+      window.requestAnimationFrame(() => errorRef.current?.focus())
+    } finally {
+      setGuardando(false)
     }
   }
 
@@ -138,8 +145,10 @@ export default function FormularioTaller({ titulo, campos, alCerrar, alGuardar, 
             {campos.filter((campo) => campo.grupo === grupo).map(mostrarCampo)}
           </fieldset>
         )) : campos.map(mostrarCampo)}
-        {error && <p role="alert" className="form-error">{error}</p>}
-        <button className="op-primary" type="submit">Guardar</button>
+        {error && <p ref={errorRef} role="alert" tabIndex={-1} className="form-error">{error}</p>}
+        <button className="op-primary" type="submit" disabled={guardando}>
+          {guardando ? 'Guardando…' : 'Guardar'}
+        </button>
       </form>
     </DialogoTaller>
   )

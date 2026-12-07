@@ -32,11 +32,18 @@ export function leerImagenes(
   campo = 'imagenes',
   imagenesAlternativas: string[] = [],
 ) {
+  const archivos = leerArchivosImagen(datos, campo)
+
+  if (archivos.length === 0) return imagenesAlternativas
+
+  return archivos.map((archivo) => URL.createObjectURL(archivo))
+}
+
+export function leerArchivosImagen(datos: FormData, campo = 'imagenes') {
   const archivos = datos
     .getAll(campo)
     .filter((archivo): archivo is File => archivo instanceof File && archivo.size > 0)
 
-  if (archivos.length === 0) return imagenesAlternativas
   if (archivos.length > 5) {
     throw new Error('Puedes subir como máximo 5 fotografías por equipo.')
   }
@@ -53,5 +60,5 @@ export function leerImagenes(
     }
   })
 
-  return archivos.map((archivo) => URL.createObjectURL(archivo))
+  return archivos
 }

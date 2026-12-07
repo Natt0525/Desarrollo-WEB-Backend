@@ -109,7 +109,7 @@ export default function CatalogoPantallas() {
 
                   <p className="pantalla-publica-calidad"><span>Calidad</span>{pantalla.calidad}</p>
 
-                  <a className="pantalla-publica-accion" href={`https://wa.me/?text=${mensaje}`} aria-label={`Consultar por WhatsApp la pantalla para ${pantalla.modelo}`}>
+                  <a className="pantalla-publica-accion" href={`https://wa.me/59170681187?text=${mensaje}`} aria-label={`Consultar por WhatsApp la pantalla para ${pantalla.modelo}`}>
                     {pantalla.stock === 0 ? 'Consultar reposición' : 'Consultar esta pantalla'} <IconoFlecha />
                   </a>
                 </div>
@@ -127,7 +127,7 @@ export default function CatalogoPantallas() {
         <section className="pantallas-aviso" aria-label="Consulta de compatibilidad">
           <span>¿NO ESTÁ TU MODELO?</span>
           <p>Envíanos el modelo exacto y revisamos qué pantalla corresponde.</p>
-          <a href="https://wa.me/?text=Hola%2C%20quiero%20consultar%20una%20pantalla%20para%20mi%20celular.">Consultar compatibilidad <IconoFlecha /></a>
+          <a href="https://wa.me/59170681187?text=Hola%2C%20quiero%20consultar%20una%20pantalla%20para%20mi%20celular.">Consultar compatibilidad <IconoFlecha /></a>
         </section>
       </main>
 

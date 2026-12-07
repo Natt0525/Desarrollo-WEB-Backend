@@ -75,7 +75,7 @@ function CatalogoCelulares() {
                     <ul>{celular.componentes.map((componente) => <li key={componente}><i />{componente}</li>)}</ul>
                   </div>
 
-                  <a className="celular-publico-accion" href={`https://wa.me/?text=${mensaje}`} aria-label={`Consultar por WhatsApp sobre ${celular.modelo}`}>
+                  <a className="celular-publico-accion" href={`https://wa.me/59170681187?text=${mensaje}`} aria-label={`Consultar por WhatsApp sobre ${celular.modelo}`}>
                     {celular.estado === 'Reservado' ? 'Consultar la reserva' : 'Consultar este equipo'} <IconoFlecha />
                   </a>
                 </div>
@@ -87,7 +87,7 @@ function CatalogoCelulares() {
         <section className="catalogo-aviso" aria-label="Información sobre disponibilidad">
           <span>¿Buscas otro modelo?</span>
           <p>La disponibilidad cambia. Escríbenos y te contamos qué equipos están por ingresar.</p>
-          <a href="https://wa.me/?text=Hola%2C%20busco%20un%20celular%20de%20medio%20uso.">Preguntar por otro modelo <IconoFlecha /></a>
+          <a href="https://wa.me/59170681187?text=Hola%2C%20busco%20un%20celular%20de%20medio%20uso.">Preguntar por otro modelo <IconoFlecha /></a>
         </section>
       </main>
 

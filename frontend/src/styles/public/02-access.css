@@ -1,0 +1,406 @@
+/* Botón de acceso y pantalla de ingreso administrativo. */
+
+.admin-entry {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font: 650 13px/1 var(--display);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.admin-entry i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px rgba(47, 75, 168, 0.12);
+}
+.admin-entry:hover {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+.admin-entry:focus-visible,
+.admin-close:focus-visible,
+.login-form button:focus-visible,
+.login-form input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.admin-login {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(430px, 0.85fr);
+  color: white;
+  background: #080b10;
+  animation: admin-enter 0.45s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+.admin-loading {
+  position: fixed;
+  z-index: 210;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: white;
+  background: #080b10;
+  font: 650 14px/1.4 var(--display);
+}
+@keyframes admin-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.admin-close {
+  position: fixed;
+  z-index: 203;
+  top: 24px;
+  right: 24px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(10, 15, 23, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+.admin-close span {
+  position: absolute;
+  top: 20px;
+  left: 12px;
+  width: 17px;
+  height: 1px;
+  background: #0a0f17;
+  transform: rotate(45deg);
+}
+.admin-close span:last-child {
+  transform: rotate(-45deg);
+}
+
+.admin-visual {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: #c7cbd0;
+}
+.admin-phone-scene {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 52% 39%,
+      rgba(255, 255, 255, 0.96),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(96, 116, 177, 0.18),
+      transparent 57%
+    ),
+    linear-gradient(145deg, #e3e5e7 0%, #c8ccd1 58%, #aeb4bc 100%);
+}
+.admin-phone-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(17, 25, 38, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 25, 38, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+.admin-phone-scene .phone-canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.admin-phone-scene .phone-canvas:active {
+  cursor: grabbing;
+}
+.admin-phone-scene .phone-canvas-fallback {
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+.admin-phone-scene .phone-canvas-fallback::before {
+  content: "";
+  width: min(32%, 260px);
+  aspect-ratio: 0.5;
+  border: 2px solid rgba(174, 188, 233, 0.72);
+  border-radius: 28px;
+  background: linear-gradient(
+    145deg,
+    rgba(47, 75, 168, 0.28),
+    rgba(7, 10, 15, 0.72)
+  );
+  box-shadow: 24px 28px 60px rgba(0, 0, 0, 0.36);
+  transform: rotate(12deg);
+}
+.admin-phone-scene .phone-canvas-fallback span {
+  position: absolute;
+  bottom: 32px;
+  color: #aeb7c5;
+  font: 600 12px/1.4 var(--mono);
+}
+.admin-phone-scene canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.admin-phone-scene .canvas-hint,
+.admin-phone-scene .canvas-axis {
+  display: none;
+}
+.phone-model-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #30394a;
+  font: 650 12px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+}
+.admin-visual-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16),
+    transparent 24%,
+    transparent 74%,
+    rgba(43, 50, 61, 0.18)
+  );
+  pointer-events: none;
+}
+.admin-visual-top {
+  position: absolute;
+  z-index: 1;
+  left: 38px;
+  right: 38px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  font: 600 8px/1 var(--mono);
+  letter-spacing: 0.12em;
+}
+.admin-visual-top {
+  top: 31px;
+  color: #192131;
+  border-top: 0;
+  border-bottom: 1px solid rgba(25, 33, 49, 0.2);
+}
+.admin-visual-top i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #4df093;
+  box-shadow: 0 0 12px rgba(77, 240, 147, 0.75);
+}
+.admin-phone-tools {
+  position: absolute;
+  z-index: 3;
+  top: 70px;
+  right: 38px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #30394a;
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+}
+.admin-phone-tools button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(25, 33, 49, 0.24);
+  color: #111827;
+  background: rgba(255, 255, 255, 0.72);
+  font: 650 12px/1 var(--display);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+.admin-phone-tools button:hover {
+  border-color: #2f4ba8;
+  color: white;
+  background: #2f4ba8;
+}
+.admin-phone-tools button:focus-visible {
+  outline: 2px solid #aebce9;
+  outline-offset: 3px;
+}
+.login-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 32px clamp(40px, 5vw, 76px) 30px;
+  color: var(--ink);
+  background: #f4f2ec;
+}
+.login-heading {
+  margin-top: auto;
+  padding-top: 48px;
+}
+.login-heading p {
+  margin: 0 0 17px;
+  color: var(--blue);
+  font: 650 9px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.login-heading h1 {
+  max-width: 520px;
+  margin: 0;
+  font: 750 clamp(46px, 4.2vw, 70px)/0.9 var(--display);
+  letter-spacing: -0.065em;
+}
+.login-heading > span {
+  display: block;
+  margin-top: 18px;
+  color: var(--muted-dark);
+  font-size: 13px;
+}
+.login-form {
+  margin-top: 42px;
+}
+.login-form > label {
+  display: block;
+  margin-bottom: 23px;
+}
+.login-form > label > span {
+  display: block;
+  margin-bottom: 9px;
+  font: 650 8px/1 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.login-form input[type="text"],
+.login-form input[type="password"] {
+  width: 100%;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid rgba(12, 17, 23, 0.25);
+  border-radius: 0;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.38);
+  font: 500 13px/1 var(--display);
+}
+.login-form input::placeholder {
+  color: #81868d;
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  padding-right: 80px !important;
+}
+.password-field button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  height: 50px;
+  padding: 0 13px;
+  border: 0;
+  color: var(--blue);
+  background: transparent;
+  font: 650 8px/1 var(--mono);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.login-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin: 1px 0 28px;
+}
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4f555d;
+  font-size: 10px;
+  cursor: pointer;
+}
+.remember input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.forgot {
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font: 600 9px/1 var(--display);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.login-submit {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 18px;
+  border: 0;
+  color: white;
+  background: var(--blue);
+  font: 700 11px/1 var(--display);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.login-submit:hover {
+  background: #243b88;
+}
+.login-submit b {
+  font: 400 24px/1 var(--display);
+  transition: transform 0.2s ease;
+}
+.login-submit:hover b {
+  transform: translateX(5px);
+}
+.login-message {
+  min-height: 30px;
+  margin: 12px 0 0;
+  color: #535a65;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.login-security {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid rgba(12, 17, 23, 0.16);
+  color: #6f747b;
+  font: 600 8px/1 var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.login-security i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22b86a;
+}

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía de mantenimiento de la parte pública — ZION TECH</title>
+  <style>
+    :root {
+      --blue: #2f4ba8;
+      --navy: #111722;
+      --ink: #202838;
+      --muted: #5b6575;
+      --paper: #f4f2ed;
+      --soft-blue: #e8edfa;
+      --line: #d7ddea;
+      --green: #17663f;
+      --amber: #a76408;
+      --red: #9b2c25;
+    }
+    * { box-sizing: border-box; }
+    @page { size: A4; margin: 14mm 13mm 16mm; }
+    html { background: white; }
+    body { margin: 0; color: var(--ink); background: white; font: 10.2pt/1.45 Arial, sans-serif; }
+    h1, h2, h3, h4 { color: var(--navy); line-height: 1.15; break-after: avoid; }
+    h1 { margin: 0 0 7mm; font-size: 28pt; letter-spacing: -.04em; }
+    h2 { margin: 0 0 5mm; padding-bottom: 2mm; border-bottom: 2px solid var(--blue); font-size: 18pt; }
+    h3 { margin: 5mm 0 2mm; font-size: 13pt; }
+    h4 { margin: 4mm 0 1.5mm; font-size: 10.5pt; }
+    p { margin: 0 0 3mm; }
+    ul, ol { margin: 2mm 0 4mm; padding-left: 6mm; }
+    li { margin-bottom: 1.2mm; }
+    a { color: var(--blue); }
+    code { padding: .2mm .8mm; border-radius: 2px; background: #edf0f6; font: 8.7pt Consolas, monospace; }
+    pre { margin: 3mm 0 5mm; padding: 4mm; border-radius: 3mm; background: var(--navy); color: #f7f8fa; white-space: pre-wrap; font: 8.2pt/1.45 Consolas, monospace; break-inside: avoid; }
+    table { width: 100%; margin: 3mm 0 5mm; border-collapse: collapse; font-size: 8.9pt; }
+    th, td { padding: 2.2mm; border: 1px solid var(--line); vertical-align: top; }
+    th { background: var(--soft-blue); color: var(--navy); text-align: left; }
+    tr { break-inside: avoid; }
+    .page { break-before: page; }
+    .cover { min-height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 11mm 4mm 8mm; }
+    .eyebrow { margin-bottom: 5mm; color: var(--blue); font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .lead { max-width: 160mm; color: var(--muted); font-size: 14pt; }
+    .cover-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; margin-top: 13mm; }
+    .cover-grid div { min-height: 32mm; padding: 4mm; border: 1px solid var(--line); border-top: 4px solid var(--blue); background: #fafbfe; }
+    .cover-grid strong { display: block; margin-bottom: 2mm; color: var(--navy); font-size: 12pt; }
+    .badge { display: inline-block; padding: 2mm 4mm; border-radius: 99px; color: white; background: var(--blue); font-weight: 700; }
+    .footer { color: var(--muted); font-size: 8.7pt; }
+    .note, .warning, .success, .danger { margin: 4mm 0; padding: 3mm 4mm; border-left: 4px solid var(--blue); background: #edf3ff; break-inside: avoid; }
+    .warning { border-color: var(--amber); background: #fff5df; }
+    .success { border-color: var(--green); background: #eaf7f0; }
+    .danger { border-color: var(--red); background: #fff0ef; }
+    .path { display: block; margin: 1mm 0 2mm; color: var(--blue); font: 8.5pt/1.4 Consolas, monospace; overflow-wrap: anywhere; }
+    .flow { margin: 4mm 0; padding: 4mm; border: 1px solid var(--line); border-radius: 3mm; background: var(--paper); color: var(--navy); text-align: center; font-weight: 700; break-inside: avoid; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 3mm 0 5mm; }
+    .card { padding: 3.5mm; border: 1px solid var(--line); border-radius: 3mm; background: #fafbfe; break-inside: avoid; }
+    .card strong { display: block; margin-bottom: 1.5mm; color: var(--navy); }
+    .number { display: inline-grid; width: 7mm; height: 7mm; margin-right: 2mm; place-items: center; border-radius: 50%; color: white; background: var(--blue); font-weight: 700; }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li { position: relative; padding-left: 7mm; }
+    .checklist li::before { content: "□"; position: absolute; left: 0; color: var(--blue); font-size: 13pt; line-height: 1; }
+    .small { font-size: 8.6pt; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="eyebrow">ZION TECH · Manual práctico</div>
+      <h1>Guía de mantenimiento de la parte pública</h1>
+      <p class="lead">Dónde cambiar, qué cambiar y cuándo cambiar cada elemento visible para clientes: portada, navegación, WhatsApp, catálogos, imágenes, textos, estilos y comportamiento responsive.</p>
+      <div class="cover-grid">
+        <div><strong>Dónde</strong>Rutas exactas de los archivos que controlan cada zona.</div>
+        <div><strong>Qué</strong>Contenido, datos, imágenes, diseño o comportamiento que contiene cada archivo.</div>
+        <div><strong>Cuándo</strong>Situaciones en las que corresponde editarlo y cuándo no tocarlo.</div>
+      </div>
+    </div>
+    <div>
+      <p><span class="badge">Edición: noviembre de 2026</span></p>
+      <p class="footer">Describe la estructura real del proyecto al momento de generarse. Fuente editable: <code>docs/guia-parte-publica.html</code></p>
+    </div>
+  </section>
+
+  <section class="page">
+    <h2>1. Antes de cambiar algo</h2>
+    <div class="warning"><strong>La parte pública todavía usa datos escritos en archivos TypeScript.</strong> No consume la API del backend y no toma automáticamente los cambios realizados en el panel administrativo.</div>
+    <table>
+      <tr><th>Si quiere cambiar…</th><th>Debe buscar primero…</th><th>No necesita tocar…</th></tr>
+      <tr><td>Un texto visible</td><td><code>.tsx</code> o <code>contenidoInicio.ts</code></td><td>CSS o backend</td></tr>
+      <tr><td>Un equipo publicado</td><td><code>datosCelularesPublicos.ts</code></td><td>Datos administrativos</td></tr>
+      <tr><td>Una pantalla publicada</td><td><code>datosPantallasPublicas.ts</code></td><td>Datos administrativos</td></tr>
+      <tr><td>Color, espacio o tamaño</td><td>El CSS de esa sección</td><td>TSX, salvo que falte una clase</td></tr>
+      <tr><td>Una fotografía</td><td><code>src/assets/</code> y su importación</td><td>Backend</td></tr>
+      <tr><td>El número de WhatsApp</td><td>Los enlaces <code>wa.me</code> en los tres TSX públicos</td><td>Variables del backend</td></tr>
+      <tr><td>Una ruta o pantalla pública</td><td><code>App.tsx</code> y sus hashes</td><td>CSS global</td></tr>
+    </table>
+    <div class="danger"><strong>No edite <code>dist/</code> ni <code>node_modules/</code>.</strong> <code>dist/</code> se vuelve a generar y <code>node_modules/</code> pertenece a las dependencias instaladas.</div>
+    <h3>Regla sencilla</h3>
+    <div class="flow">Texto o datos → TypeScript &nbsp;·&nbsp; Apariencia → CSS &nbsp;·&nbsp; Imagen → assets + import &nbsp;·&nbsp; Cambio de pantalla → App.tsx</div>
+  </section>
+
+  <section class="page">
+    <h2>2. Mapa de la parte pública</h2>
+    <pre>frontend/src/
+├── App.tsx                         Decide qué vista pública mostrar
+├── index.css                       Variables y reglas globales
+├── styles/
+│   ├── site.css                    Orden de carga de la portada
+│   └── public/                     CSS dividido por responsabilidad
+├── assets/
+│   ├── editorial/                  Fotografías de portada y servicios
+│   ├── anatomy/                    Pasos fotográficos de reparación
+│   ├── phones/                     Imágenes de celulares publicados
+│   └── screens/                    Imágenes de pantallas publicadas
+└── features/public/
+    ├── inicio/                     Portada, navbar y anatomía
+    ├── celulares/                  Catálogo público de celulares
+    └── pantallas/                  Catálogo público de pantallas</pre>
+    <h3>Cómo se decide qué pantalla mostrar</h3>
+    <table>
+      <tr><th>Dirección/hash</th><th>Vista</th><th>Archivo principal</th></tr>
+      <tr><td>Sin hash o secciones como <code>#contacto</code></td><td>Portada</td><td><code>PaginaInicio.tsx</code></td></tr>
+      <tr><td><code>#celulares-disponibles</code></td><td>Catálogo de celulares</td><td><code>CatalogoCelulares.tsx</code></td></tr>
+      <tr><td><code>#pantallas-disponibles</code></td><td>Catálogo de pantallas</td><td><code>CatalogoPantallas.tsx</code></td></tr>
+      <tr><td><code>#administracion</code></td><td>Acceso administrativo sobre la portada</td><td><code>AccesoAdmin.tsx</code></td></tr>
+      <tr><td><code>#inventario</code></td><td>Panel privado</td><td><code>PanelAdmin.tsx</code></td></tr>
+    </table>
+    <div class="note"><strong>Cuándo cambiar <code>App.tsx</code>:</strong> solo al agregar, quitar o renombrar una vista o hash principal. No es el lugar para cambiar títulos, precios, colores o fotografías.</div>
+  </section>
+
+  <section class="page">
+    <h2>3. Portada y navegación</h2>
+    <h3>Composición visual</h3>
+    <span class="path">frontend/src/features/public/inicio/PaginaInicio.tsx</span>
+    <p>Contiene el navbar, hero, proceso, servicios, seguimiento, contacto y footer. También contiene los enlaces y botones visibles de esas zonas.</p>
+    <table>
+      <tr><th>Qué desea cambiar</th><th>Dónde buscar</th><th>Cuándo hacerlo</th></tr>
+      <tr><td>Texto del navbar</td><td>Elemento <code>&lt;header className="site-header"&gt;</code></td><td>Cuando se renombre una sección visible</td></tr>
+      <tr><td>Botón “Acceso”</td><td><code>className="admin-entry"</code></td><td>Cuando cambie el texto o la forma de abrir administración</td></tr>
+      <tr><td>Botón “Escríbenos”</td><td><code>className="header-action"</code></td><td>Cuando cambie su destino dentro de la portada</td></tr>
+      <tr><td>Títulos y párrafos grandes</td><td>Secciones del mismo TSX</td><td>Cuando cambie el mensaje comercial</td></tr>
+      <tr><td>Orden de secciones</td><td>Orden de los elementos <code>&lt;section&gt;</code></td><td>Solo si se rediseña el recorrido de la portada</td></tr>
+    </table>
+    <h3>Contenido repetible</h3>
+    <span class="path">frontend/src/features/public/inicio/contenidoInicio.ts</span>
+    <p>Contiene las tarjetas de servicios y la lista de secciones. Es el primer lugar que debe revisar para cambiar nombres, descripciones, acciones o imágenes de los tres servicios.</p>
+    <pre>servicios = [{
+  number, title, copy, href, accion, image, alt
+}]
+
+secciones = [{ id, label }]</pre>
+    <div class="warning"><strong>El <code>id</code> debe coincidir con el destino.</strong> Si cambia <code>contacto</code> por otro nombre, actualice también los enlaces <code>href="#contacto"</code> y el <code>id="contacto"</code> de la sección.</div>
+    <h3>Anatomía fotográfica</h3>
+    <span class="path">frontend/src/features/public/inicio/AnatomiaReparacion.tsx</span>
+    <p>Modifíquelo cuando cambien los pasos, controles o textos del recorrido fotográfico. Las imágenes correspondientes están en <code>frontend/src/assets/anatomy/</code>.</p>
+  </section>
+
+  <section class="page">
+    <h2>4. CSS de la portada: archivo por archivo</h2>
+    <p><code>site.css</code> no contiene diseño directamente: importa los parciales en un orden estable. Cambie ese archivo únicamente si agrega un nuevo parcial o necesita alterar deliberadamente la cascada.</p>
+    <span class="path">frontend/src/styles/site.css</span>
+    <table>
+      <tr><th>Archivo</th><th>Qué controla</th><th>Cuándo cambiarlo</th></tr>
+      <tr><td><code>01-navigation.css</code></td><td>Marco general, logo, cabecera, navbar y navegación lateral</td><td>Navbar, logo, enlaces o navegación por secciones</td></tr>
+      <tr><td><code>02-access.css</code></td><td>Botón Acceso y pantalla de ingreso administrativo</td><td>Apariencia del acceso desde la portada</td></tr>
+      <tr><td><code>03-hero-anatomy.css</code></td><td>Hero, estación fotográfica y franja de promesas</td><td>Portada superior o anatomía de reparación</td></tr>
+      <tr><td><code>04-sections.css</code></td><td>Proceso, servicios, seguimiento y contacto</td><td>Tarjetas y secciones posteriores al hero</td></tr>
+      <tr><td><code>05-responsive.css</code></td><td>Ajustes según ancho de pantalla</td><td>Cuando algo se rompe específicamente en tablet o móvil</td></tr>
+      <tr><td><code>06-motion.css</code></td><td>Movimiento reducido</td><td>Al agregar animaciones que deben respetar preferencias del usuario</td></tr>
+      <tr><td><code>07-accessibility.css</code></td><td>Legibilidad, focos y controles táctiles</td><td>Al mejorar teclado, contraste, tamaños o lectura</td></tr>
+    </table>
+    <h3>Estilos globales</h3>
+    <span class="path">frontend/src/index.css</span>
+    <p>Contiene tipografías, variables como <code>--blue</code>, <code>--ink</code> y <code>--paper</code>, selección de texto, foco general y reducción global de movimiento.</p>
+    <div class="warning"><strong>Cambiar una variable global puede afectar varias pantallas.</strong> Úselo cuando el cambio de identidad visual deba aplicarse en todo el sitio. Para una sola tarjeta o sección, cambie su selector específico.</div>
+  </section>
+
+  <section class="page">
+    <h2>5. Catálogo público de celulares</h2>
+    <h3>Datos publicados</h3>
+    <span class="path">frontend/src/features/public/celulares/datosCelularesPublicos.ts</span>
+    <p>Edítelo para publicar, retirar o corregir un celular. Cada objeto representa una unidad visible.</p>
+    <pre>{
+  id, modelo, almacenamiento, ram, color,
+  estadoEstetico, bateria, precio,
+  estado: "Disponible" | "Reservado",
+  garantia, accesorios, imagen, componentes
+}</pre>
+    <table>
+      <tr><th>Cambio</th><th>Qué editar</th><th>Comprobación</th></tr>
+      <tr><td>Nuevo celular</td><td>Importar su imagen y añadir un objeto completo</td><td>Código único, precio numérico y fotografía correcta</td></tr>
+      <tr><td>Reserva o disponibilidad</td><td>Campo <code>estado</code></td><td>Solo usar los dos valores admitidos</td></tr>
+      <tr><td>Precio</td><td>Campo <code>precio</code> sin “Bs”</td><td>Ejemplo: <code>2350</code>, no <code>"Bs 2.350"</code></td></tr>
+      <tr><td>Batería</td><td>Campo numérico <code>bateria</code></td><td>Porcentaje sin símbolo</td></tr>
+      <tr><td>Fotografía</td><td>Import al inicio y campo <code>imagen</code></td><td>La ruta debe existir en <code>assets/phones</code></td></tr>
+    </table>
+    <h3>Interfaz y orden</h3>
+    <span class="path">frontend/src/features/public/celulares/CatalogoCelulares.tsx</span>
+    <p>Edítelo cuando cambie la tarjeta, los textos, el orden por disponibilidad o el mensaje enviado a WhatsApp.</p>
+    <h3>Apariencia</h3>
+    <span class="path">frontend/src/features/public/celulares/catalogoCelulares.css</span>
+    <p>Edítelo para cambiar tamaños, rejilla, tarjetas, portada del catálogo, aviso final y comportamiento móvil. Sus clases empiezan principalmente con <code>catalogo-</code>.</p>
+    <div class="danger"><strong>El catálogo público y el inventario administrativo son independientes.</strong> Cambiar un celular en el panel no modifica este archivo todavía.</div>
+  </section>
+
+  <section class="page">
+    <h2>6. Catálogo público de pantallas</h2>
+    <h3>Datos publicados</h3>
+    <span class="path">frontend/src/features/public/pantallas/datosPantallasPublicas.ts</span>
+    <pre>{
+  id, marca, modelo, compatibilidad,
+  tecnologia: "LCD" | "Incell" | "AMOLED",
+  presentacion: "Con marco" | "Sin marco",
+  panel, calidad, stock, precio, imagen
+}</pre>
+    <table>
+      <tr><th>Cambio</th><th>Qué editar</th><th>Cuándo</th></tr>
+      <tr><td>Nueva referencia</td><td>Importar imagen y agregar objeto</td><td>Cuando exista una pantalla que pueda ofrecerse públicamente</td></tr>
+      <tr><td>Stock</td><td>Campo numérico <code>stock</code></td><td>Cuando cambie la disponibilidad publicada</td></tr>
+      <tr><td>Tecnología</td><td><code>LCD</code>, <code>Incell</code> o <code>AMOLED</code></td><td>Cuando se corrija el tipo; otros valores requieren ampliar el tipo y los filtros</td></tr>
+      <tr><td>Compatibilidad</td><td>Campo <code>compatibilidad</code></td><td>Cuando se agreguen o corrijan códigos de modelo</td></tr>
+      <tr><td>Estado mostrado</td><td>Función <code>estadoPantalla(stock)</code></td><td>Solo al cambiar las reglas “Agotada”, “Últimas” o “Disponible”</td></tr>
+    </table>
+    <h3>Interfaz, búsqueda y filtros</h3>
+    <span class="path">frontend/src/features/public/pantallas/CatalogoPantallas.tsx</span>
+    <p>Contiene la búsqueda por texto, filtros de tecnología, orden por stock, tarjetas y enlaces de consulta. Edítelo cuando cambie el comportamiento, no para corregir un dato individual.</p>
+    <h3>Apariencia</h3>
+    <span class="path">frontend/src/features/public/pantallas/catalogoPantallas.css</span>
+    <p>Controla portada, herramientas, filtros, rejilla, tarjetas, estado vacío, aviso final y responsive. Sus clases empiezan principalmente con <code>pantallas-</code>.</p>
+    <div class="note"><strong>Stock cero no elimina una referencia.</strong> Se mantiene visible como agotada y se ordena después de las disponibles.</div>
+  </section>
+
+  <section class="page">
+    <h2>7. WhatsApp y datos de contacto</h2>
+    <p>El número actualmente configurado es <strong>+591 70681187</strong>. En los enlaces se escribe sin <code>+</code>, espacios ni guiones:</p>
+    <pre>https://wa.me/59170681187</pre>
+    <table>
+      <tr><th>Lugar</th><th>Archivo</th><th>Uso</th></tr>
+      <tr><td>Contacto de la portada</td><td><code>PaginaInicio.tsx</code></td><td>Consulta general de reparación</td></tr>
+      <tr><td>Tarjetas y aviso de celulares</td><td><code>CatalogoCelulares.tsx</code></td><td>Incluye datos del equipo seleccionado</td></tr>
+      <tr><td>Tarjetas y compatibilidad de pantallas</td><td><code>CatalogoPantallas.tsx</code></td><td>Incluye datos de la pantalla seleccionada</td></tr>
+    </table>
+    <h3>Cuándo cambiarlo</h3>
+    <p>Cambie todas las apariciones cuando el negocio adopte otro número oficial. Busque globalmente <code>wa.me/59170681187</code> y verifique que no quede ningún enlace antiguo.</p>
+    <h3>Mensajes precargados</h3>
+    <p>Los catálogos construyen un mensaje con datos del producto. Mantenga <code>encodeURIComponent</code> cuando el texto se forme dinámicamente. En mensajes fijos, los espacios y signos deben permanecer codificados en la dirección.</p>
+    <div class="warning"><strong>Este enlace no es una integración con WhatsApp Cloud API.</strong> Solo abre WhatsApp con un destinatario y un mensaje preparado. No envía automáticamente ni guarda conversaciones.</div>
+    <h3>Comprobación</h3>
+    <ol>
+      <li>Abrir cada tipo de botón desde la web.</li>
+      <li>Confirmar que el destinatario sea <strong>+591 70681187</strong>.</li>
+      <li>Confirmar que el mensaje incluya modelo, código y precio cuando corresponda.</li>
+      <li>Probar al menos una vez en teléfono y una vez en escritorio.</li>
+    </ol>
+  </section>
+
+  <section class="page">
+    <h2>8. Imágenes y referencias</h2>
+    <table>
+      <tr><th>Tipo</th><th>Carpeta</th><th>Registro de fuente</th></tr>
+      <tr><td>Portada y servicios</td><td><code>assets/editorial/</code></td><td><code>editorial/SOURCES.md</code></td></tr>
+      <tr><td>Proceso de reparación</td><td><code>assets/anatomy/</code></td><td>Documentación del proceso y referencias</td></tr>
+      <tr><td>Celulares</td><td><code>assets/phones/</code></td><td><code>phones/SOURCES.md</code></td></tr>
+      <tr><td>Pantallas</td><td><code>assets/screens/</code></td><td><code>screens/SOURCES.md</code></td></tr>
+    </table>
+    <h3>Procedimiento para reemplazar una imagen</h3>
+    <ol>
+      <li>Guardar la nueva imagen en la carpeta correcta con un nombre descriptivo.</li>
+      <li>Actualizar o crear el <code>import</code> en el archivo TypeScript que la usa.</li>
+      <li>Asignar la variable importada al campo <code>image</code> o <code>imagen</code>.</li>
+      <li>Actualizar el texto alternativo <code>alt</code> cuando exista.</li>
+      <li>Registrar origen, licencia y dirección en el <code>SOURCES.md</code> correspondiente.</li>
+      <li>Revisar encuadre en escritorio y móvil.</li>
+    </ol>
+    <div class="danger"><strong>No sobrescriba ni elimine una referencia existente sin autorización.</strong> Agregue primero el nuevo archivo y cambie la importación; así el recurso anterior se conserva hasta confirmar el resultado.</div>
+    <h3>Cuándo optimizar</h3>
+    <p>Optimice cuando una imagen haga lenta la carga o sea mucho mayor que el tamaño en que se muestra. Mantenga legibles los detalles del producto y evite deformarla mediante ancho y alto forzados.</p>
+  </section>
+
+  <section class="page">
+    <h2>9. Responsive, accesibilidad y cambios seguros</h2>
+    <h3>Orden recomendado al modificar diseño</h3>
+    <ol>
+      <li>Cambiar el selector específico de la sección.</li>
+      <li>Revisar escritorio ancho.</li>
+      <li>Revisar tablet.</li>
+      <li>Revisar móvil.</li>
+      <li>Corregir solo en <code>05-responsive.css</code> si el problema depende del ancho.</li>
+      <li>Comprobar teclado, foco visible y movimiento reducido.</li>
+    </ol>
+    <table>
+      <tr><th>Vista mínima de revisión</th><th>Qué comprobar</th></tr>
+      <tr><td>1280 px</td><td>Jerarquía, columnas, imágenes y espacios principales</td></tr>
+      <tr><td>768 px</td><td>Reorganización de navegación, rejillas y textos</td></tr>
+      <tr><td>390 px</td><td>Sin desplazamiento horizontal, botones tocables y texto sin cortes</td></tr>
+      <tr><td>Teclado</td><td>Tabulación visible y acceso a enlaces, filtros y botones</td></tr>
+      <tr><td>Movimiento reducido</td><td>La información sigue disponible sin depender de animaciones</td></tr>
+    </table>
+    <div class="note"><strong>Conserve los nombres de clase existentes durante cambios visuales.</strong> Renombrarlos obliga a actualizar TSX y CSS al mismo tiempo y aumenta el riesgo de perder estilos.</div>
+    <h3>No mezclar responsabilidades</h3>
+    <div class="cards">
+      <div class="card"><strong>Dato individual</strong>Precio, stock, modelo o batería pertenecen a <code>datos*.ts</code>.</div>
+      <div class="card"><strong>Comportamiento</strong>Búsqueda, orden, filtros y mensajes dinámicos pertenecen al TSX.</div>
+      <div class="card"><strong>Apariencia</strong>Color, separación, columnas y tamaños pertenecen al CSS.</div>
+      <div class="card"><strong>Navegación principal</strong>La decisión entre portada y catálogos pertenece a <code>App.tsx</code>.</div>
+    </div>
+  </section>
+
+  <section class="page">
+    <h2>10. Recetas frecuentes</h2>
+    <h3><span class="number">1</span>Cambiar un precio</h3>
+    <p>Abra el archivo de datos del catálogo, busque el <code>id</code> del producto, cambie únicamente <code>precio</code>, compile y abra la tarjeta correspondiente.</p>
+    <h3><span class="number">2</span>Publicar un producto</h3>
+    <p>Agregue la imagen, registre su fuente, impórtela, copie un objeto existente, cambie todos sus campos y asegure un <code>id</code> único.</p>
+    <h3><span class="number">3</span>Cambiar un texto del navbar</h3>
+    <p>Cambie el texto en <code>PaginaInicio.tsx</code>. Si también cambia su destino, actualice <code>href</code>, <code>id</code> y la lista <code>secciones</code>.</p>
+    <h3><span class="number">4</span>Cambiar el color general</h3>
+    <p>Revise primero las variables de <code>index.css</code>. Si el cambio aplica solo a una sección, use su archivo CSS específico.</p>
+    <h3><span class="number">5</span>Cambiar WhatsApp</h3>
+    <p>Busque globalmente el número anterior, actualice todas las direcciones <code>wa.me</code> en los tres TSX públicos y pruebe cada categoría de botón.</p>
+    <h3><span class="number">6</span>Agregar una tecnología de pantalla</h3>
+    <p>Amplíe <code>TecnologiaPantallaPublica</code>, la lista <code>tecnologias</code>, los datos y cualquier estilo o etiqueta que dependa del nuevo valor.</p>
+    <h3><span class="number">7</span>Corregir solo la versión móvil</h3>
+    <p>No cambie la regla principal si escritorio está bien. Añada o ajuste la regla correspondiente dentro de <code>05-responsive.css</code> o del CSS responsive del catálogo.</p>
+  </section>
+
+  <section class="page">
+    <h2>11. Validación obligatoria</h2>
+    <p>Ejecute desde la carpeta <code>frontend/</code>:</p>
+    <pre>npm.cmd run lint
+npm.cmd run build
+npm.cmd run dev</pre>
+    <table>
+      <tr><th>Comando</th><th>Qué confirma</th></tr>
+      <tr><td><code>npm.cmd run lint</code></td><td>Detecta problemas estáticos del código</td></tr>
+      <tr><td><code>npm.cmd run build</code></td><td>Comprueba TypeScript, imports, archivos y compilación de producción</td></tr>
+      <tr><td><code>npm.cmd run dev</code></td><td>Permite revisar visualmente todas las vistas</td></tr>
+    </table>
+    <h3>Lista final</h3>
+    <ul class="checklist">
+      <li>La portada abre sin errores.</li>
+      <li>Navbar y navegación lateral llevan a la sección correcta.</li>
+      <li>Los catálogos abren y permiten volver.</li>
+      <li>Precios, stock, imágenes y textos son correctos.</li>
+      <li>WhatsApp abre el número oficial con el mensaje esperado.</li>
+      <li>No existe desplazamiento horizontal en móvil.</li>
+      <li>Los botones pueden usarse con teclado y tienen foco visible.</li>
+      <li>Las imágenes tienen una fuente documentada.</li>
+      <li>No se modificaron <code>dist/</code>, <code>node_modules/</code> ni activos ajenos.</li>
+    </ul>
+    <div class="success"><strong>Un cambio está terminado cuando compila y también funciona visualmente.</strong> La compilación no reemplaza la revisión de textos, enlaces, imágenes y responsive.</div>
+  </section>
+
+  <section class="page">
+    <h2>12. Referencia rápida</h2>
+    <table>
+      <tr><th>Necesidad</th><th>Archivo o carpeta inicial</th></tr>
+      <tr><td>Elegir qué vista se muestra</td><td><code>frontend/src/App.tsx</code></td></tr>
+      <tr><td>Textos y estructura de portada</td><td><code>features/public/inicio/PaginaInicio.tsx</code></td></tr>
+      <tr><td>Tarjetas de servicios y secciones</td><td><code>features/public/inicio/contenidoInicio.ts</code></td></tr>
+      <tr><td>Proceso fotográfico</td><td><code>features/public/inicio/AnatomiaReparacion.tsx</code></td></tr>
+      <tr><td>Variables visuales globales</td><td><code>frontend/src/index.css</code></td></tr>
+      <tr><td>CSS de portada</td><td><code>frontend/src/styles/public/</code></td></tr>
+      <tr><td>Datos de celulares</td><td><code>public/celulares/datosCelularesPublicos.ts</code></td></tr>
+      <tr><td>Interfaz de celulares</td><td><code>public/celulares/CatalogoCelulares.tsx</code></td></tr>
+      <tr><td>CSS de celulares</td><td><code>public/celulares/catalogoCelulares.css</code></td></tr>
+      <tr><td>Datos de pantallas</td><td><code>public/pantallas/datosPantallasPublicas.ts</code></td></tr>
+      <tr><td>Interfaz de pantallas</td><td><code>public/pantallas/CatalogoPantallas.tsx</code></td></tr>
+      <tr><td>CSS de pantallas</td><td><code>public/pantallas/catalogoPantallas.css</code></td></tr>
+      <tr><td>Fotografías</td><td><code>frontend/src/assets/</code></td></tr>
+      <tr><td>Fuentes y licencias</td><td><code>SOURCES.md</code> de cada carpeta de imágenes</td></tr>
+    </table>
+    <div class="note"><strong>Consejo final:</strong> describa el cambio de forma específica antes de editar: “cambiar el precio de PT-0418” es más seguro que “actualizar las pantallas”.</div>
+    <p class="footer">Fuente editable: <code>docs/guia-parte-publica.html</code> · PDF: <code>docs/guia-parte-publica.pdf</code></p>
+  </section>
+</body>
+</html>

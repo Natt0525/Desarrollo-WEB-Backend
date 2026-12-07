@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía para entender y personalizar Proyecto Celus</title>
+  <style>
+    :root { --blue:#2447b8; --navy:#142044; --ink:#172033; --muted:#5d687f; --paper:#f5f7fb; --line:#d9e0ed; --green:#17663f; }
+    * { box-sizing:border-box; }
+    @page { size:A4; margin:15mm 14mm 17mm; }
+    body { margin:0; color:var(--ink); background:white; font:10.5pt/1.48 Arial,sans-serif; }
+    h1,h2,h3 { color:var(--navy); line-height:1.16; break-after:avoid; }
+    h1 { font-size:28pt; margin:0 0 8mm; }
+    h2 { font-size:18pt; border-bottom:2px solid var(--blue); padding-bottom:2mm; margin:0 0 5mm; }
+    h3 { font-size:13pt; margin:6mm 0 2mm; }
+    p { margin:0 0 3mm; }
+    ul,ol { margin:2mm 0 4mm; padding-left:6mm; }
+    li { margin-bottom:1.3mm; }
+    code { font-family:Consolas,monospace; font-size:9pt; background:#edf1f8; padding:.25mm 1mm; border-radius:2px; }
+    pre { background:#111a31; color:#f5f7ff; padding:4mm; border-radius:3mm; white-space:pre-wrap; font:8.4pt/1.45 Consolas,monospace; break-inside:avoid; }
+    table { width:100%; border-collapse:collapse; margin:3mm 0 5mm; font-size:9.2pt; }
+    th,td { border:1px solid var(--line); padding:2.3mm; vertical-align:top; }
+    th { background:#e9eef9; color:var(--navy); text-align:left; }
+    .page { break-before:page; }
+    .cover { min-height:255mm; display:flex; flex-direction:column; justify-content:space-between; padding:10mm 4mm; }
+    .eyebrow { color:var(--blue); font-weight:bold; letter-spacing:.12em; text-transform:uppercase; }
+    .lead { font-size:14pt; color:var(--muted); max-width:155mm; }
+    .badge { display:inline-block; color:white; background:var(--blue); border-radius:99px; padding:2mm 4mm; font-weight:bold; }
+    .note,.warning,.success { padding:3mm 4mm; margin:4mm 0; border-left:4px solid var(--blue); background:#edf3ff; break-inside:avoid; }
+    .warning { border-color:#d58a12; background:#fff6e4; }
+    .success { border-color:var(--green); background:#eaf7f0; }
+    .path { display:block; margin-top:1mm; color:var(--blue); font:8.6pt Consolas,monospace; overflow-wrap:anywhere; }
+    .tree { font:9pt/1.5 Consolas,monospace; }
+    .flow { text-align:center; font-weight:bold; color:var(--navy); background:var(--paper); border:1px solid var(--line); padding:4mm; border-radius:3mm; }
+    .footer { color:var(--muted); font-size:9pt; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="eyebrow">Proyecto Celus · Manual práctico</div>
+      <h1>Cómo entender, cambiar y cuidar el sistema</h1>
+      <p class="lead">Una guía sencilla para saber dónde están los botones y colores, qué función tiene cada tipo de archivo y dónde se guardan actualmente los celulares, pantallas, clientes, técnicos y ganancias.</p>
+    </div>
+    <div>
+      <p><span class="badge">Edición: noviembre de 2026</span></p>
+      <p class="footer">Este documento describe la estructura real del proyecto al momento de generarse.</p>
+    </div>
+  </section>
+
+  <section class="page">
+    <h2>1. Lo más importante antes de tocar algo</h2>
+    <div class="warning"><strong>Los registros todavía no se guardan permanentemente.</strong> El sistema actual es un prototipo: conserva los cambios mientras la página siga abierta, pero al recargar vuelve a los datos de ejemplo de los archivos <code>datos*.ts</code>.</div>
+    <p>No hay todavía conexión activa entre estos módulos y una base de datos. Tampoco se usa <code>localStorage</code>. El archivo que conserva temporalmente la información es:</p>
+    <span class="path">frontend/src/features/admin/compartido/estadoTemporal.ts</span>
+    <div class="flow">Formulario → Panel del módulo → estadoTemporal.ts (memoria) → pantalla actual<br><br>Recargar → se limpia la memoria → vuelven los datos de ejemplo</div>
+    <h3>Regla rápida</h3>
+    <table>
+      <tr><th>Quiero cambiar…</th><th>Debo buscar…</th></tr>
+      <tr><td>Color, tamaño o espacio</td><td>Un archivo <code>.css</code></td></tr>
+      <tr><td>Texto de botón o título</td><td>Un archivo <code>.tsx</code></td></tr>
+      <tr><td>Datos iniciales</td><td>Un archivo <code>datos*.ts</code></td></tr>
+      <tr><td>Campos de un registro</td><td><code>modelo.ts</code> y, cuando exista, <code>campos*.ts</code></td></tr>
+      <tr><td>Guardado permanente</td><td>En el futuro: backend y base de datos</td></tr>
+    </table>
+  </section>
+
+  <section class="page">
+    <h2>2. Mapa general</h2>
+    <pre class="tree">proyectos celus/
+├── frontend/                 La aplicación que se ve y se usa
+│   ├── src/App.tsx           Decide qué pantalla principal mostrar
+│   ├── src/index.css         Colores base y reglas globales
+│   ├── src/styles/site.css   Diseño del sitio público y acceso
+│   ├── src/assets/           Imágenes usadas por la aplicación
+│   └── src/features/         Funciones agrupadas por área
+├── backend/                  Base de la futura API NestJS
+├── docs/                     Manuales, requisitos y decisiones
+├── references/               Referencias visuales e investigación
+└── AGENTS.md                 Reglas para trabajar en el proyecto</pre>
+    <h3>Recorrido al abrir la aplicación</h3>
+    <div class="flow">main.tsx → App.tsx → sitio público o administración → PanelAdmin.tsx → módulo elegido</div>
+    <p><code>App.tsx</code> coordina la portada, el acceso y el panel. <code>PanelAdmin.tsx</code> coordina Celulares, Pantallas, Clientes, Técnicos y Ganancias.</p>
+    <div class="note"><strong>Un cambio pequeño no necesita tocar todo.</strong> Si solo cambia un color, normalmente basta un CSS. Si solo cambia una palabra, normalmente basta el panel TSX correspondiente.</div>
+  </section>
+
+  <section class="page">
+    <h2>3. Qué significa cada archivo</h2>
+    <table>
+      <tr><th>Archivo</th><th>Qué hace</th></tr>
+      <tr><td><code>*Panel.tsx</code></td><td>Dibuja la pantalla y controla botones, formularios, filtros y tablas.</td></tr>
+      <tr><td><code>modelo.ts</code></td><td>Define la forma de un registro: nombres de campos y tipos.</td></tr>
+      <tr><td><code>datos*.ts</code></td><td>Registros iniciales o demostrativos que aparecen al cargar.</td></tr>
+      <tr><td><code>campos*.ts</code></td><td>Describe campos reutilizables de formularios en los módulos que lo usan.</td></tr>
+      <tr><td><code>index.ts</code></td><td>Puerta de entrada corta para importar el módulo. Casi nunca se toca.</td></tr>
+      <tr><td><code>.css</code></td><td>Colores, espacios, tamaños, bordes, distribución y vista móvil.</td></tr>
+      <tr><td><code>estadoTemporal.ts</code></td><td>Comparte cambios entre módulos durante la sesión abierta.</td></tr>
+      <tr><td><code>formatos.ts</code></td><td>Funciones comunes de formato y manejo temporal de imágenes.</td></tr>
+    </table>
+    <div class="note">TSX es una pantalla o componente React. TS contiene lógica o información TypeScript. CSS controla la apariencia.</div>
+    <h3>Carpetas de módulos</h3>
+    <pre>frontend/src/features/admin/modulos/
+├── celulares/   inventario de equipos
+├── pantallas/   inventario de repuestos
+├── clientes/    clientes y modelo de celular de referencia
+├── tecnicos/    código TEC, nombre, cargo y especialidad
+└── ganancias/   planillas diarias y acumulado mensual</pre>
+  </section>
+
+  <section class="page">
+    <h2>4. Cómo cambiar colores</h2>
+    <h3>Sitio público</h3>
+    <p>Abra <span class="path">frontend/src/index.css</span> y busque <code>:root</code>:</p>
+    <pre>:root {
+  --blue: #2f4ba8;
+  --ink: #111722;
+  --paper: #f4f2ed;
+  --white: #f7f8fa;
+}</pre>
+    <p>Cambiar <code>--blue</code> cambia los lugares que usan esa variable. La portada y el acceso también tienen reglas en <code>frontend/src/styles/site.css</code>.</p>
+    <h3>Panel administrativo</h3>
+    <p>El azul principal está en:</p>
+    <span class="path">frontend/src/features/admin/compartido/estilos/panel-admin.css</span>
+    <p>Busque <code>--zt-blue</code> y <code>#2447b8</code>. Tarjetas, filtros y acciones compartidas están en <code>registros.css</code>. Ganancias tiene ajustes propios en <code>ganancias.css</code>; su verde de totales es <code>#17663f</code>. El rojo de acciones peligrosas suele ser <code>#9b2c25</code>.</p>
+    <div class="warning"><strong>No use “reemplazar todo” sin revisar.</strong> Un mismo color puede representar botones, enlaces o estados. Cambie una regla, guarde y observe el resultado.</div>
+  </section>
+
+  <section class="page">
+    <h2>5. Cómo cambiar botones</h2>
+    <h3>Cambiar el texto</h3>
+    <p>Busque el texto visible en el <code>.tsx</code> del módulo:</p>
+    <pre>&lt;button type="submit"&gt;Guardar cliente&lt;/button&gt;
+
+/* Cambiado */
+&lt;button type="submit"&gt;Registrar cliente&lt;/button&gt;</pre>
+    <h3>Cambiar apariencia</h3>
+    <table>
+      <tr><th>Clase CSS</th><th>Qué controla</th></tr>
+      <tr><td><code>.sales-top-actions button</code></td><td>Botones superiores.</td></tr>
+      <tr><td><code>.exit-dashboard</code></td><td>Botón para salir.</td></tr>
+      <tr><td><code>.status-filters button</code></td><td>Filtros de estado.</td></tr>
+      <tr><td><code>.client-actions button</code></td><td>Acciones de los registros.</td></tr>
+      <tr><td><code>.client-form-actions button[type="submit"]</code></td><td>Botón principal de formulario.</td></tr>
+    </table>
+    <pre>.client-form-actions button[type="submit"] {
+  background: #2447b8; /* fondo */
+  color: #ffffff;      /* texto */
+  border-radius: 8px;  /* redondeo */
+  padding: 10px 16px;  /* tamaño interior */
+}</pre>
+    <p>Si no cambia, busque globalmente el nombre de la clase: puede existir una regla más específica en el CSS del módulo.</p>
+  </section>
+
+  <section class="page">
+    <h2>6. Qué se guarda hoy</h2>
+    <table>
+      <tr><th>Módulo</th><th>Clave temporal</th><th>Datos iniciales</th></tr>
+      <tr><td>Celulares</td><td><code>celulares</code></td><td><code>datosCelulares.ts</code></td></tr>
+      <tr><td>Pantallas</td><td><code>pantallas</code></td><td><code>datosPantallas.ts</code></td></tr>
+      <tr><td>Clientes</td><td><code>clientes</code></td><td><code>datosClientes.ts</code></td></tr>
+      <tr><td>Técnicos</td><td><code>tecnicos</code></td><td><code>datosTecnicos.ts</code></td></tr>
+      <tr><td>Ganancias</td><td><code>ganancias</code></td><td><code>datosGanancias.ts</code></td></tr>
+    </table>
+    <p><code>estadoTemporal.ts</code> usa un <code>Map</code> en memoria. Eso permite que Ganancias vea clientes y técnicos creados en la misma sesión.</p>
+    <h3>Relación de Ganancias</h3>
+    <div class="flow">Clientes activos con modelo ─┐<br>                             ├→ Nueva fila de Ganancias<br>Técnicos activos        ─────┘</div>
+    <p>Una ganancia guarda <code>clienteId</code> y <code>tecnicoCodigo</code>. Por eso el celular se elige mediante un cliente existente con modelo asociado, en vez de escribirse libremente.</p>
+    <h3>Imágenes</h3>
+    <p><code>formatos.ts</code> genera una dirección temporal con <code>URL.createObjectURL</code>. Sirve para la vista previa, pero no sube el archivo a un servidor.</p>
+  </section>
+
+  <section class="page">
+    <h2>7. Guardado permanente futuro</h2>
+    <p>El backend está en <code>backend/</code> y usa NestJS, pero los módulos actuales aún trabajan en memoria. Para conservar datos después de recargar se necesitará:</p>
+    <ol>
+      <li>Crear tablas para clientes, técnicos, inventario y ganancias.</li>
+      <li>Crear una API para listar, crear, editar y eliminar.</li>
+      <li>Reemplazar <code>estadoTemporal.ts</code> por llamadas a la API.</li>
+      <li>Subir y guardar imágenes permanentemente.</li>
+      <li>Agregar validación, errores, autenticación y copias de seguridad.</li>
+    </ol>
+    <div class="success"><strong>La separación actual por módulos facilita ese cambio.</strong> Cada módulo podrá conectarse con su propia parte de la API.</div>
+    <p>No coloque contraseñas, claves privadas ni direcciones personales de base de datos directamente en archivos del proyecto.</p>
+    <h3>Para agregar un campo nuevo</h3>
+    <ol><li>Actualizar <code>modelo.ts</code>.</li><li>Agregarlo al formulario o a <code>campos*.ts</code>.</li><li>Actualizar creación y edición en el panel.</li><li>Mostrarlo en tarjetas o tablas.</li><li>Actualizar los datos iniciales.</li></ol>
+  </section>
+
+  <section class="page">
+    <h2>8. Cómo comprobar que funciona</h2>
+    <p>Desde <code>frontend/</code>:</p>
+    <pre>npm.cmd run lint
+npm.cmd run build
+npm.cmd run dev</pre>
+    <p><code>lint</code> busca errores; <code>build</code> confirma la compilación; <code>dev</code> permite verla en el navegador.</p>
+    <p>Desde <code>backend/</code>:</p>
+    <pre>npm.cmd run lint
+npm.cmd run build
+npm.cmd run test
+npm.cmd run start:dev</pre>
+    <h3>Revisión visual</h3>
+    <ul>
+      <li>Los textos se leen con suficiente contraste.</li>
+      <li>Los botones siguen visibles al pasar el cursor y usar teclado.</li>
+      <li>Los formularios muestran todos sus campos.</li>
+      <li>Las tablas no cortan información importante en móvil.</li>
+      <li>Clientes y Técnicos siguen disponibles en Ganancias.</li>
+    </ul>
+    <p>Antes de una modificación grande, si Git está disponible:</p>
+    <pre>git status
+git diff</pre>
+    <p>No edite <code>node_modules/</code> ni la salida generada <code>dist/</code>.</p>
+  </section>
+
+  <section class="page">
+    <h2>9. Referencia rápida</h2>
+    <table>
+      <tr><th>Necesidad</th><th>Primer archivo que debe mirar</th></tr>
+      <tr><td>Color global público</td><td><code>frontend/src/index.css</code></td></tr>
+      <tr><td>Portada y acceso</td><td><code>frontend/src/styles/site.css</code></td></tr>
+      <tr><td>Color y estructura del panel</td><td><code>admin/compartido/estilos/panel-admin.css</code></td></tr>
+      <tr><td>Formularios compartidos</td><td><code>admin/compartido/estilos/formulario.css</code></td></tr>
+      <tr><td>Tarjetas, filtros y acciones</td><td><code>admin/compartido/estilos/registros.css</code></td></tr>
+      <tr><td>Apariencia de Ganancias</td><td><code>admin/modulos/ganancias/ganancias.css</code></td></tr>
+      <tr><td>Texto o comportamiento</td><td><code>admin/modulos/&lt;módulo&gt;/*Panel.tsx</code></td></tr>
+      <tr><td>Datos demostrativos</td><td><code>admin/modulos/&lt;módulo&gt;/datos*.ts</code></td></tr>
+      <tr><td>Guardado actual</td><td><code>admin/compartido/estadoTemporal.ts</code></td></tr>
+      <tr><td>Mapa completo</td><td><code>docs/project-map.md</code></td></tr>
+    </table>
+    <div class="note"><strong>Consejo:</strong> “quiero que el botón Guardar de Clientes sea verde” es más seguro que “cambia todos los azules”. Así se modifica solo lo necesario.</div>
+    <p class="footer">Fuente editable: <code>docs/guia-mantenimiento.html</code> · PDF: <code>docs/guia-mantenimiento.pdf</code></p>
+  </section>
+</body>
+</html>

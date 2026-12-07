@@ -1,0 +1,15 @@
+/* Preferencias de movimiento reducido. */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-login {
+    animation: none;
+  }
+  .station-viewport > img,
+  .service-image img,
+  .button svg,
+  .contact-button svg,
+  .section-rail a,
+  .section-rail-marker {
+    transition: none;
+  }
+}

@@ -1,8 +1,8 @@
 # Auditoría de accesibilidad y color del panel administrativo
 
-Estado: implementada en Celulares; pendiente de replicar en Pantallas.
+Estado: implementada en Celulares y Pantallas.
 
-Fecha de revisión: 21 de noviembre de 2026.
+Fecha de revisión: 7 de diciembre de 2026.
 
 Esta auditoría cubre únicamente los módulos administrativos de Celulares y Pantallas. La interfaz es visualmente consistente y adaptable, pero todavía no alcanza un nivel WCAG AA completo. Los cambios deben conservar la identidad tecnológica del proyecto y reducir la saturación visual sin sustituirla por un diseño distinto.
 
@@ -21,27 +21,18 @@ El 23 de noviembre de 2026 se completó en Celulares el recorrido de mejora acor
 - Se aplicó la paleta propuesta: el primario alcanza 7.87:1 sobre blanco, el texto secundario 6.29:1 y los bordes de controles 3.15:1.
 - `npm.cmd run lint`, `npm.cmd run build` y `npm.cmd run dev` finalizaron correctamente.
 
-## Continuidad obligatoria en Pantallas
+## Implementación confirmada en Pantallas
 
-Pantallas ya incorpora acciones visibles para editar referencias y ajustar manualmente el stock. Este ajuste admite aumentos por devoluciones, reposiciones o correcciones posteriores a una venta. La continuidad de accesibilidad y presentación sigue este orden:
+El 7 de diciembre de 2026 se completó en Pantallas la continuidad de la auditoría:
 
-1. Tipografía de inventario, fichas, datos privados, filtros y botones.
-2. Errores locales en el formulario de venta sin cerrar el panel.
-3. Carga y galería de hasta cinco fotografías, conservando las actuales cuando no se adjunten reemplazos.
-4. Accesibilidad de paneles laterales y formularios: foco, Tab, Escape, fondo inerte y restauración.
-5. Agrupación semántica del formulario largo.
-6. Encabezados correctos, inventario semántico y adaptación a tarjetas móviles.
-7. Paleta accesible, bordes de controles, estados seleccionados redundantes, iconos SVG y objetivos táctiles.
-8. Área segura de la barra inferior y verificación de anchos de 360 a 1280 px.
-9. Validación final con `npm.cmd run dev`, `npm.cmd run build` y `npm.cmd run lint`.
-
-## Orden recomendado de implementación
-
-1. Corregir el foco de los paneles laterales de detalle y venta.
-2. Corregir la navegación móvil de Pantallas.
-3. Comunicar semánticamente navegación, filtros y filas seleccionadas.
-4. Aumentar la escala tipográfica y ajustar contrastes.
-5. Mejorar errores de formulario, encabezados y estructura de inventarios.
+- La edición y el ajuste manual de stock conservan su comportamiento persistente.
+- La carga admite hasta cinco fotografías y la ficha permite recorrerlas mediante botones de miniatura con nombre y estado accesibles.
+- Los paneles laterales y formularios gestionan foco inicial, ciclo de Tab, Escape, fondo inerte y restauración del foco.
+- El formulario se divide en grupos semánticos para identificación, compatibilidad, tecnología, inventario y control interno.
+- El inventario usa una tabla semántica en escritorio y conserva encabezados disponibles para tecnologías de asistencia al adaptarse a móvil.
+- Los filtros y la selección comunican su estado además del color, los controles táctiles alcanzan al menos 44 px y los iconos son SVG.
+- La revisión visual no detectó desbordamiento horizontal en 390 ni 1280 px.
+- `npm.cmd run build` y `npm.cmd run lint` finalizaron correctamente.
 
 ## Problemas de prioridad alta
 
@@ -53,8 +44,8 @@ El formulario compartido sí tiene ciclo y restauración, pero su foco inicial p
 
 Archivos relacionados:
 
-- `frontend/src/features/admin/celulares/CelularesPanel.tsx`
-- `frontend/src/features/admin/pantallas/PantallasPanel.tsx`
+- `frontend/src/features/admin/modulos/celulares/CelularesPanel.tsx`
+- `frontend/src/features/admin/modulos/pantallas/PantallasPanel.tsx`
 - `frontend/src/features/admin/compartido/FormularioTaller.tsx`
 
 ### Tipografía operativa demasiado pequeña
@@ -68,8 +59,8 @@ Persisten textos entre 7.5 y 11 px en códigos, compatibilidad, stock, estados, 
 
 Archivos relacionados:
 
-- `frontend/src/features/admin/estilos/panel-admin.css`
-- `frontend/src/features/admin/estilos/pantallas.css`
+- `frontend/src/features/admin/compartido/estilos/panel-admin.css`
+- `frontend/src/features/admin/modulos/pantallas/pantallas.css`
 
 ### Navegación móvil de Pantallas — corregida el 23 de noviembre de 2026
 

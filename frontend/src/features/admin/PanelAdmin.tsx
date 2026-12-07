@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import CelularesPanel from './celulares/CelularesPanel'
-import PantallasPanel from './pantallas/PantallasPanel'
-import ClientesPanel from './clientes/ClientesPanel'
-import TecnicosPanel from './tecnicos/TecnicosPanel'
-import GananciasPanel from './ganancias/GananciasPanel'
+import CelularesPanel from './modulos/celulares'
+import PantallasPanel from './modulos/pantallas'
+import ClientesPanel from './modulos/clientes'
+import TecnicosPanel from './modulos/tecnicos'
+import GananciasPanel from './modulos/ganancias'
 import type { ModuloAdmin } from './compartido/tipos'
 
 type Propiedades = { alSalir: () => void }

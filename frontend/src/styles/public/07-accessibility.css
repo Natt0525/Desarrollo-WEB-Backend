@@ -1,0 +1,270 @@
+/* Ajustes de accesibilidad, legibilidad y controles táctiles. */
+
+/* Accesibilidad de la portada pública */
+.skip-link {
+  position: fixed;
+  z-index: 300;
+  top: 12px;
+  left: 12px;
+  padding: 12px 16px;
+  color: white;
+  background: var(--ink);
+  font: 700 14px/1.3 var(--display);
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+#contenido-principal:focus {
+  outline: none;
+}
+
+.site-header nav a,
+.header-action {
+  font-size: 14px;
+}
+.header-action {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.admin-entry {
+  min-height: 44px;
+  font-size: 13px;
+}
+.admin-close {
+  width: 44px;
+  height: 44px;
+}
+
+.admin-visual-top,
+.login-heading p {
+  font-size: 12px;
+}
+.login-heading > span {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.login-form > label > span {
+  font-size: 14px;
+}
+.login-form input[type="text"],
+.login-form input[type="password"] {
+  font-size: 16px;
+}
+.password-field button {
+  min-width: 72px;
+  min-height: 44px;
+  font-size: 12px;
+}
+.remember,
+.forgot {
+  min-height: 44px;
+  font-size: 14px;
+}
+.remember input {
+  width: 20px;
+  height: 20px;
+}
+.login-submit {
+  font-size: 14px;
+}
+.login-message {
+  font-size: 14px;
+}
+.login-security {
+  color: #555d68;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.eyebrow,
+.hero-facts dt {
+  font-size: 12px;
+}
+.button-primary,
+.text-link {
+  min-height: 44px;
+  font-size: 14px;
+}
+.hero-facts dd {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.station-topline {
+  color: #b5bdc9;
+  font-size: 12px;
+}
+.station-caption > span {
+  font-size: 12px;
+}
+.station-caption p {
+  color: #d0d5dd;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.station-viewport:focus-visible {
+  outline: 3px solid #aebce9;
+  outline-offset: -4px;
+}
+.stage-list button {
+  min-height: 56px;
+}
+.stage-list button span {
+  color: #aeb7c4;
+  font-size: 12px;
+}
+.stage-list button strong {
+  font-size: 14px;
+}
+.station-readout {
+  gap: 12px;
+  padding-block: 12px;
+}
+.station-readout > div {
+  display: grid;
+  gap: 6px;
+}
+.station-readout span {
+  color: #aab3c1;
+  font-size: 12px;
+}
+.station-readout strong {
+  font-size: 14px;
+}
+.tour-toggle {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #485365;
+  color: white;
+  background: #121722;
+  font: 650 12px/1.25 var(--display);
+  cursor: pointer;
+}
+.tour-toggle:hover {
+  border-color: #aebce9;
+  background: #19233a;
+}
+.tour-toggle:focus-visible {
+  outline: 2px solid #aebce9;
+  outline-offset: 2px;
+}
+
+@media (min-width: 621px) {
+  .station-controls {
+    min-height: 95px;
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }
+  .station-readout {
+    gap: 8px;
+    padding-block: 5px;
+  }
+  .station-readout strong {
+    white-space: nowrap;
+  }
+}
+
+.promise-strip span,
+.section-heading > p,
+.services-heading > p,
+.control-copy > p,
+.process-steps article > span,
+.service-copy > span {
+  font-size: 14px;
+}
+.process-steps p,
+.service-copy p {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.service-copy p {
+  color: #c4cad3;
+}
+.service-copy a {
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.order-top,
+.order-bottom {
+  font-size: 13px;
+}
+.order-device span {
+  color: #b1bac7;
+  font-size: 12px;
+}
+.order-flow span {
+  font-size: 16px;
+}
+.order-flow small {
+  font-size: 13px;
+}
+.order-bottom {
+  color: #aeb7c4;
+}
+.contact-meta {
+  font-size: 12px;
+}
+.contact-button {
+  font-size: 15px;
+}
+footer p {
+  color: #aeb6c2;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 620px) {
+  .admin-entry {
+    min-height: 44px;
+  }
+  .admin-visual-top {
+    font-size: 12px;
+  }
+  .hero-lede {
+    font-size: 16px;
+  }
+  .hero-facts dd {
+    font-size: 14px;
+  }
+  .station-caption p {
+    font-size: 16px;
+  }
+  .stage-list {
+    min-height: 104px;
+  }
+  .stage-list button strong {
+    font-size: 12px;
+  }
+  .station-readout {
+    min-height: 136px;
+  }
+  .promise-strip span {
+    min-height: 56px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .contact-button {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header {
+    gap: 12px;
+    padding-inline: 14px;
+  }
+  .admin-entry {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .admin-entry span,
+  .header-action svg {
+    display: none;
+  }
+}

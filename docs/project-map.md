@@ -1,0 +1,281 @@
+# Mapa del proyecto
+
+Este documento indica dónde está cada parte del sistema, cómo se relacionan los módulos y qué archivos deben modificarse para cada tipo de cambio.
+
+Para una explicación introductoria con ejemplos de colores, botones y guardado de datos, consulte `docs/guia-mantenimiento.pdf`. Para mantener la portada y los catálogos públicos, consulte `docs/guia-parte-publica.pdf`. Ambas guías conservan su fuente editable HTML en `docs/`.
+
+## Vista general
+
+```text
+proyectos celus/
+├── frontend/                 Aplicación React/Vite
+│   ├── src/assets/           Imágenes que usa la aplicación
+│   ├── src/features/         Funcionalidad organizada por área
+│   ├── src/styles/           Estilos generales del sitio público
+│   ├── design-previews/      Capturas de validación visual
+│   └── scripts/              Utilidades de revisión visual
+├── backend/                  API NestJS con conexión y dominios persistentes iniciales
+├── docs/                     Requisitos, decisiones, mapa y progreso
+├── references/               Fuentes y referencias; no son código productivo
+└── AGENTS.md                 Reglas obligatorias para trabajar en el proyecto
+```
+
+## Recorrido de la aplicación
+
+```text
+frontend/src/main.tsx
+└── App.tsx
+    ├── Sitio público
+    │   ├── public/inicio
+    │   ├── public/celulares
+    │   └── public/pantallas
+    └── Administración
+        ├── admin/acceso
+        └── admin/PanelAdmin.tsx
+            ├── modulos/celulares
+            ├── modulos/pantallas
+            ├── modulos/clientes
+            ├── modulos/tecnicos
+            └── modulos/ganancias
+```
+
+`App.tsx` decide qué área principal está visible. `PanelAdmin.tsx` decide qué módulo administrativo está activo. La navegación es compartida; Celulares, Pantallas, Clientes y Técnicos consumen la API, mientras Ganancias conserva estado temporal.
+
+## Mapa del frontend
+
+```text
+frontend/src/
+├── App.tsx
+├── main.tsx
+├── index.css
+├── assets/
+│   ├── anatomy/              Fotografías del proceso de reparación
+│   ├── editorial/            Imágenes de portada y contenido público
+│   ├── phones/               Fotografías de celulares
+│   └── screens/              Fotografías de pantallas
+├── styles/
+│   ├── site.css              Entrada ordenada de los estilos públicos
+│   └── public/
+│       ├── 01-navigation.css Cabecera y navegación
+│       ├── 02-access.css     Entrada administrativa
+│       ├── 03-hero-anatomy.css Portada y anatomía
+│       ├── 04-sections.css   Proceso, servicios y contacto
+│       ├── 05-responsive.css Adaptaciones por tamaño
+│       ├── 06-motion.css     Movimiento reducido
+│       └── 07-accessibility.css Legibilidad y controles
+└── features/
+    ├── public/
+    │   ├── inicio/            Portada y anatomía fotográfica
+    │   ├── celulares/         Catálogo público de celulares
+    │   └── pantallas/         Catálogo público de pantallas
+    ├── shared/
+    │   └── phone-explorer/    Visualización 3D reutilizable
+    └── admin/
+        ├── PanelAdmin.tsx     Selector del módulo administrativo
+        ├── acceso/            Login demostrativo
+        ├── compartido/        Infraestructura común del panel
+        │   ├── NavegacionAdmin.tsx
+        │   ├── FormularioTaller.tsx
+        │   ├── estadoTemporal.ts
+        │   ├── formatos.ts
+        │   ├── tipos.ts
+        │   └── estilos/
+        │       ├── panel-admin.css
+        │       ├── formulario.css
+        │       └── registros.css
+        └── modulos/
+            ├── celulares/
+            ├── pantallas/
+            ├── clientes/
+            ├── tecnicos/
+            └── ganancias/
+```
+
+## Qué contiene un módulo administrativo
+
+Cada carpeta de `frontend/src/features/admin/modulos/` representa un dominio. Los nombres de archivo tienen una función estable:
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| `index.ts` | Entrada pública del módulo. Permite importarlo sin conocer sus archivos internos. |
+| `*Panel.tsx` | Interfaz, interacción, validaciones y acciones del módulo. |
+| `modelo.ts` | Tipos TypeScript y valores permitidos del dominio. |
+| `datos*.ts` | Datos temporales de demostración; después serán reemplazados por la API. |
+| `campos*.ts` | Configuración de formularios extensos, cuando el módulo la necesita. |
+| `*.css` | Estilos exclusivos del módulo. Los estilos reutilizados pertenecen a `compartido/estilos/`. |
+
+## Módulos administrativos
+
+### Celulares
+
+Ruta: `frontend/src/features/admin/modulos/celulares/`
+
+| Necesidad | Archivo |
+| --- | --- |
+| Cambiar la pantalla, búsqueda, venta o edición | `CelularesPanel.tsx` |
+| Cambiar campos del formulario | `camposCelular.ts` |
+| Cambiar el tipo de un celular | `modelo.ts` |
+| Cambiar equipos iniciales | `datosCelulares.ts` |
+| Cambiar estilos generales del inventario | `../../compartido/estilos/panel-admin.css` |
+
+### Pantallas
+
+Ruta: `frontend/src/features/admin/modulos/pantallas/`
+
+| Necesidad | Archivo |
+| --- | --- |
+| Cambiar la pantalla, búsqueda, stock o venta | `PantallasPanel.tsx` |
+| Cambiar campos del formulario | `camposPantalla.ts` |
+| Cambiar tecnologías o tipos | `modelo.ts` |
+| Cambiar referencias iniciales | `datosPantallas.ts` |
+| Cambiar solo la apariencia de Pantallas | `pantallas.css` |
+
+### Clientes
+
+Ruta: `frontend/src/features/admin/modulos/clientes/`
+
+| Necesidad | Archivo |
+| --- | --- |
+| Cambiar tabla, formulario, búsqueda o validación | `ClientesPanel.tsx` |
+| Cambiar los datos guardados de un cliente | `modelo.ts` |
+| Cambiar clientes o modelos de referencia | `datosClientes.ts` |
+| Cambiar estilos compartidos con Técnicos | `../../compartido/estilos/registros.css` |
+
+Clientes mantiene nombre, dirección opcional, teléfono, modelo del celular y correo. Las fotografías todavía no forman parte de este módulo.
+
+### Técnicos
+
+Ruta: `frontend/src/features/admin/modulos/tecnicos/`
+
+| Necesidad | Archivo |
+| --- | --- |
+| Cambiar tabla, formulario o baja lógica | `TecnicosPanel.tsx` |
+| Cambiar especialidades o estructura | `modelo.ts` |
+| Cambiar técnicos iniciales | `datosTecnicos.ts` |
+| Cambiar estilos compartidos con Clientes | `../../compartido/estilos/registros.css` |
+
+### Ganancias
+
+Ruta: `frontend/src/features/admin/modulos/ganancias/`
+
+| Necesidad | Archivo |
+| --- | --- |
+| Cambiar planillas, selector de mes o formulario | `GananciasPanel.tsx` |
+| Cambiar la estructura de un trabajo diario | `modelo.ts` |
+| Cambiar trabajos iniciales | `datosGanancias.ts` |
+| Cambiar la apariencia propia del módulo | `ganancias.css` |
+
+Ganancias depende de otros dos dominios:
+
+```text
+Ganancias
+├── Técnicos: permite asignar únicamente técnicos activos
+└── Clientes: permite seleccionar únicamente clientes activos con celular registrado
+```
+
+La relación se conserva por `tecnicoCodigo` y `clienteId`. No se deben duplicar nombres de técnicos ni modelos de celulares dentro del formulario de Ganancias.
+
+## Infraestructura administrativa compartida
+
+Ruta: `frontend/src/features/admin/compartido/`
+
+| Archivo | Cuándo modificarlo |
+| --- | --- |
+| `NavegacionAdmin.tsx` | Añadir, quitar o renombrar opciones del menú administrativo. |
+| `tipos.ts` | Añadir el identificador TypeScript de un módulo o cambiar tipos comunes. |
+| `api.ts` | Cambiar la URL base o el manejo común de errores HTTP. |
+| `estadoTemporal.ts` | Cambiar el estado durante la sesión de los módulos todavía no conectados. |
+| `FormularioTaller.tsx` | Cambiar el formulario reutilizado por Celulares y Pantallas. |
+| `formatos.ts` | Cambiar moneda, códigos, lectura de archivos o formatos reutilizados. |
+| `estilos/panel-admin.css` | Cambiar el armazón general, navegación, inventarios y paneles. |
+| `estilos/formulario.css` | Cambiar el formulario reutilizable del taller. |
+| `estilos/registros.css` | Cambiar la apariencia base de Clientes, Técnicos y Ganancias. |
+
+## Área pública
+
+| Necesidad | Ruta |
+| --- | --- |
+| Textos y tarjetas de la portada | `frontend/src/features/public/inicio/contenidoInicio.ts` |
+| Composición de la portada | `frontend/src/features/public/inicio/PaginaInicio.tsx` |
+| Apariencia de la portada | `frontend/src/styles/public/` |
+| Orden de carga del CSS público | `frontend/src/styles/site.css` |
+| Anatomía fotográfica | `frontend/src/features/public/inicio/AnatomiaReparacion.tsx` |
+| Datos del catálogo público de celulares | `frontend/src/features/public/celulares/datosCelularesPublicos.ts` |
+| Interfaz del catálogo público de celulares | `frontend/src/features/public/celulares/CatalogoCelulares.tsx` |
+| Datos del catálogo público de pantallas | `frontend/src/features/public/pantallas/datosPantallasPublicas.ts` |
+| Interfaz del catálogo público de pantallas | `frontend/src/features/public/pantallas/CatalogoPantallas.tsx` |
+
+## Dónde realizar cambios frecuentes
+
+| Quiero… | Debo modificar… |
+| --- | --- |
+| Añadir un módulo al panel | `admin/compartido/tipos.ts`, `admin/compartido/NavegacionAdmin.tsx`, `admin/PanelAdmin.tsx` y una carpeta nueva en `admin/modulos/`. |
+| Añadir un dato a Clientes | `clientes/modelo.ts`, `clientes/ClientesPanel.tsx` y `clientes/datosClientes.ts`. |
+| Añadir una especialidad técnica | `tecnicos/modelo.ts`. |
+| Cambiar cómo se calcula la ganancia | `ganancias/GananciasPanel.tsx`. |
+| Permitir otro origen de celulares en Ganancias | La selección y validación de `ganancias/GananciasPanel.tsx`; actualmente la fuente autorizada es Clientes. |
+| Cambiar los cinco módulos del menú móvil | `admin/compartido/NavegacionAdmin.tsx` y las columnas móviles de `admin/compartido/estilos/panel-admin.css` y `registros.css`. |
+| Conectar otro módulo al backend | Crear su adaptador de API y sustituir `useEstadoTemporal` y `datos*.ts`. |
+| Añadir fotografías a Clientes | Ampliar `clientes/modelo.ts`, el formulario de `ClientesPanel.tsx` y definir almacenamiento en backend antes de persistir archivos. |
+| Cambiar una imagen pública | Reemplazar o añadir el recurso en `frontend/src/assets/` y actualizar el archivo de datos que lo importa. |
+| Cambiar requisitos confirmados | `docs/requirements.md`; después actualizar implementación, pruebas y progreso. |
+
+## Backend
+
+`backend/src/` contiene la conexión y los primeros dominios persistentes:
+
+```text
+backend/src/
+├── config/                   Configuración de entorno y TypeORM
+├── database/                 Comprobación de salud de la conexión
+├── clientes/                 Entidad, validación, servicio y endpoints
+├── tecnicos/                 Entidad, validación, servicio y endpoints
+├── celulares/                Inventario, revisiones y endpoints
+├── pantallas/                Inventario, proveedores, compatibilidades y endpoints
+├── main.ts
+└── app.module.ts
+```
+
+La persistencia de Clientes, Técnicos, Celulares y Pantallas ya está implementada. El backend debe continuar creciendo por los dominios pendientes: ganancias/servicios, órdenes, ventas y autenticación. El frontend no debe conectarse directamente a MySQL.
+
+## Documentación
+
+| Documento | Contenido |
+| --- | --- |
+| `requirements.md` | Requisitos confirmados. |
+| `project-map.md` | Este mapa de carpetas, módulos y cambios. |
+| `code-structure.md` | Convenciones técnicas de organización. |
+| `frontend-administration.md` | Funcionamiento actual del panel. |
+| `test-scenarios.md` | Escenarios manuales que deben comprobarse. |
+| `progress.md` | Avance implementado y próximos pasos. |
+| `implementation-plan.md` | Etapas del proyecto. |
+| `acceptance-criteria.md` | Criterios generales de aceptación. |
+
+## Reglas para mantener el orden
+
+1. Una regla exclusiva de un dominio permanece dentro de su módulo.
+2. Solo se mueve a `compartido/` algo utilizado por dos o más módulos.
+3. Los componentes no deben contener listas extensas de datos de demostración; esas listas pertenecen a `datos*.ts`.
+4. Los tipos del negocio pertenecen a `modelo.ts`.
+5. Los módulos se importan desde su `index.ts` cuando se usan fuera de su carpeta.
+6. No se guardan credenciales, rutas locales ni valores de entorno en el código.
+7. Las imágenes existentes no se eliminan durante una reorganización.
+
+## Validación después de cambios
+
+Frontend, desde `frontend/`:
+
+```powershell
+npm.cmd run dev
+npm.cmd run build
+npm.cmd run lint
+```
+
+Backend, desde `backend/`:
+
+```powershell
+npm.cmd run start:dev
+npm.cmd run build
+npm.cmd run lint
+npm.cmd run test
+```
