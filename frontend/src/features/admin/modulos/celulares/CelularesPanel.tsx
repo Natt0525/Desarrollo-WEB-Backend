@@ -2,6 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import sinFoto from "../../../../assets/no-photo.svg";
 import { NavegacionAdmin } from "../../compartido/NavegacionAdmin";
 import FormularioTaller from "../../compartido/FormularioTaller";
+import { CamposPagoVenta } from "../../compartido/CamposPagoVenta";
+import { ComprobanteVenta } from "../../compartido/ComprobanteVenta";
+import {
+  leerPagosVenta,
+  registrarVenta,
+  type ComprobanteVenta as DatosComprobanteVenta,
+} from "../../compartido/apiVentas";
 import {
   leerArchivosImagen,
   leerTexto,
@@ -26,7 +33,7 @@ type Propiedades = {
   alSalir: () => void;
 };
 
-type CampoVenta = "cliente" | "telefono" | "precioVenta";
+type CampoVenta = "cliente" | "telefono" | "precioVenta" | "pago" | "confirmacion";
 type ErroresVenta = Partial<Record<CampoVenta | "general", string>>;
 
 const estados: Array<"Todos" | EstadoCelular> = [
@@ -85,6 +92,8 @@ export default function CelularesPanel({
   const [ajustandoStock, setAjustandoStock] = useState(false);
   const [fotoSeleccionada, setFotoSeleccionada] = useState<string | null>(null);
   const [erroresVenta, setErroresVenta] = useState<ErroresVenta>({});
+  const [guardandoVenta, setGuardandoVenta] = useState(false);
+  const [comprobante, setComprobante] = useState<DatosComprobanteVenta | null>(null);
   const shellRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const origenVistaRef = useRef<HTMLElement | null>(null);
@@ -357,14 +366,18 @@ export default function CelularesPanel({
     const cliente = leerTexto(datos, "cliente");
     const telefono = leerTexto(datos, "telefono");
     const precio = Number(leerTexto(datos, "precioVenta"));
+    const resultadoPagos = leerPagosVenta(datos, precio);
+    const confirmacion = datos.get("confirmacion") === "on";
 
     const nuevosErrores: ErroresVenta = {};
-    if (!cliente) nuevosErrores.cliente = "Ingresa el nombre del cliente.";
+    if (cliente.length < 3) nuevosErrores.cliente = "Ingresa al menos 3 caracteres para el nombre.";
     if (normalizarTelefono(telefono).length < 7)
       nuevosErrores.telefono =
         "Ingresa un teléfono válido de al menos 7 dígitos.";
     if (!Number.isFinite(precio) || precio <= 0)
       nuevosErrores.precioVenta = "Ingresa un precio mayor a cero.";
+    if (resultadoPagos.error) nuevosErrores.pago = resultadoPagos.error;
+    if (!confirmacion) nuevosErrores.confirmacion = "Confirma la verificación del IMEI y del estado del equipo.";
     if (celular.estado === "Vendido")
       nuevosErrores.general =
         "Este equipo ya fue vendido y no puede registrarse nuevamente.";
@@ -372,44 +385,43 @@ export default function CelularesPanel({
     if (Object.keys(nuevosErrores).length) {
       setErroresVenta(nuevosErrores);
       const primerCampo = (
-        ["cliente", "telefono", "precioVenta"] as CampoVenta[]
+        ["cliente", "telefono", "precioVenta", "pago", "confirmacion"] as CampoVenta[]
       ).find((campo) => nuevosErrores[campo]);
       window.requestAnimationFrame(() => {
-        if (primerCampo)
+        const nombreCampo = primerCampo === "pago" ? "modalidadPago" : primerCampo;
+        if (nombreCampo)
           (
-            formulario.elements.namedItem(primerCampo) as HTMLElement | null
+            formulario.elements.namedItem(nombreCampo) as HTMLElement | null
           )?.focus();
       });
       return;
     }
 
     setErroresVenta({});
-    let vendido: Celular;
+    setGuardandoVenta(true);
     try {
-      vendido = await actualizarCelular(celular.id, {
-        estado: "Vendido",
-        precio,
+      const venta = await registrarVenta({
+        tipoItem: "celular_usado",
+        productoCodigo: celular.id,
+        cantidad: 1,
+        precioUnitario: precio,
+        cliente: { nombre: cliente, telefono },
+        pagos: resultadoPagos.pagos,
+        notas: leerTexto(datos, "notasVenta"),
       });
+      setCelulares((actuales) => actuales.map((item) =>
+        item.id === celular.id ? { ...item, estado: "Vendido", precio } : item,
+      ));
+      setAviso(`Venta ${venta.codigo} registrada correctamente.`);
+      cerrarVista();
+      setComprobante(venta);
     } catch (motivo) {
       setErroresVenta({
-        general:
-          motivo instanceof Error
-            ? motivo.message
-            : "No se pudo actualizar el inventario.",
+        general: motivo instanceof Error ? motivo.message : "No se pudo registrar la venta.",
       });
-      return;
+    } finally {
+      setGuardandoVenta(false);
     }
-    setCelulares((actuales) =>
-      actuales.map((item) =>
-        item.id === celular.id
-          ? { ...vendido, imagen: item.imagen, imagenes: item.imagenes }
-          : item,
-      ),
-    );
-    setAviso(
-      `Estado de ${celular.modelo} actualizado en la base de datos para ${cliente}, Bs ${moneda.format(precio)}. El comprobante de venta sigue pendiente.`,
-    );
-    cerrarVista();
   };
 
   if (cargando || errorCarga || celulares.length === 0) {
@@ -913,15 +925,11 @@ export default function CelularesPanel({
                 {erroresVenta.general && (
                   <p className="sale-field-error">{erroresVenta.general}</p>
                 )}
-                <label>
-                  <span>Método de pago</span>
-                  <select name="metodoPago" defaultValue="Efectivo">
-                    <option>Efectivo</option>
-                    <option>Transferencia</option>
-                    <option>QR</option>
-                    <option>Mixto</option>
-                  </select>
-                </label>
+                <CamposPagoVenta
+                  error={erroresVenta.pago}
+                  idError="error-venta-pago"
+                  alCambiar={() => limpiarErrorVenta("pago")}
+                />
                 <label>
                   <span>Notas de la venta</span>
                   <textarea
@@ -930,18 +938,18 @@ export default function CelularesPanel({
                   />
                 </label>
                 <label className="sale-check">
-                  <input type="checkbox" required />
+                  <input name="confirmacion" type="checkbox" required aria-invalid={Boolean(erroresVenta.confirmacion)} aria-describedby={erroresVenta.confirmacion ? "error-venta-confirmacion" : undefined} onChange={() => limpiarErrorVenta("confirmacion")} />
                   <span>
                     Confirmo que el IMEI y el estado del equipo fueron
                     verificados.
                   </span>
                 </label>
-                <button className="drawer-primary" type="submit">
-                  Confirmar venta
+                {erroresVenta.confirmacion && <small className="sale-field-error" id="error-venta-confirmacion">{erroresVenta.confirmacion}</small>}
+                <button className="drawer-primary" type="submit" disabled={guardandoVenta}>
+                  {guardandoVenta ? "Registrando venta…" : "Confirmar venta"}
                 </button>
                 <small>
-                  En esta etapa la venta se conserva hasta recargar la página.
-                  El backend añadirá el registro definitivo y el comprobante.
+                  La venta, el pago y la salida de inventario se guardarán juntos.
                 </small>
               </form>
             )}
@@ -977,6 +985,9 @@ export default function CelularesPanel({
           alGuardar={ajustarDisponibilidad}
           gestionarFoco
         />
+      )}
+      {comprobante && (
+        <ComprobanteVenta comprobante={comprobante} alCerrar={() => setComprobante(null)} />
       )}
     </main>
   );

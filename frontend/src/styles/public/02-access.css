@@ -290,6 +290,7 @@
   text-transform: uppercase;
 }
 .login-form input[type="text"],
+.login-form input[type="email"],
 .login-form input[type="password"] {
   width: 100%;
   height: 52px;
@@ -301,6 +302,28 @@
   background: rgba(255, 255, 255, 0.38);
   font: 500 13px/1 var(--display);
 }
+
+.captcha-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+}
+
+.captcha-field button,
+.recovery-back {
+  min-height: 44px;
+  padding: 0 0.9rem;
+}
+.recovery-help {
+  display: block;
+  margin-top: 7px;
+  color: #5f6671;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.login-message.is-error { color: #b42318; }
+.login-submit:disabled { cursor: wait; opacity: 0.65; }
 .login-form input::placeholder {
   color: #81868d;
 }

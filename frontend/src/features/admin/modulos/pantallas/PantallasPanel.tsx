@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import sinFoto from '../../../../assets/no-photo.svg'
 import { NavegacionAdmin } from '../../compartido/NavegacionAdmin'
 import FormularioTaller from '../../compartido/FormularioTaller'
-import { leerArchivosImagen, leerTexto, moneda } from '../../compartido/formatos'
+import { CamposPagoVenta } from '../../compartido/CamposPagoVenta'
+import { ComprobanteVenta } from '../../compartido/ComprobanteVenta'
+import { leerPagosVenta, registrarVenta, type ComprobanteVenta as DatosComprobanteVenta } from '../../compartido/apiVentas'
+import { leerArchivosImagen, leerTexto, moneda, normalizarTelefono } from '../../compartido/formatos'
 import type { ModuloAdmin } from '../../compartido/tipos'
 import {
   actualizarPantalla,
@@ -23,7 +26,7 @@ type Propiedades = {
   alSalir: () => void
 }
 
-type CampoVentaPantalla = 'cliente' | 'cantidad' | 'precioVenta' | 'confirmacion'
+type CampoVentaPantalla = 'cliente' | 'telefono' | 'cantidad' | 'precioVenta' | 'pago' | 'confirmacion'
 type ErroresVentaPantalla = Partial<Record<CampoVentaPantalla | 'general', string>>
 
 const tecnologias: Array<'Todas' | TecnologiaPantalla> = ['Todas', 'LCD', 'Incell', 'AMOLED']
@@ -90,6 +93,8 @@ export default function PantallasPanel({ alCambiarModulo, alSalir }: Propiedades
   const [ajustandoStock, setAjustandoStock] = useState(false)
   const [fotoSeleccionada, setFotoSeleccionada] = useState<string | null>(null)
   const [erroresVenta, setErroresVenta] = useState<ErroresVentaPantalla>({})
+  const [guardandoVenta, setGuardandoVenta] = useState(false)
+  const [comprobante, setComprobante] = useState<DatosComprobanteVenta | null>(null)
   const shellRef = useRef<HTMLElement>(null)
   const drawerRef = useRef<HTMLElement>(null)
   const origenVistaRef = useRef<HTMLElement | null>(null)
@@ -299,39 +304,54 @@ export default function PantallasPanel({ alCambiarModulo, alSalir }: Propiedades
     const datos = new FormData(formulario)
     const cantidad = Number(leerTexto(datos, 'cantidad'))
     const cliente = leerTexto(datos, 'cliente')
+    const telefono = leerTexto(datos, 'telefono')
     const precio = Number(leerTexto(datos, 'precioVenta'))
     const confirmacion = datos.get('confirmacion') === 'on'
+    const resultadoPagos = leerPagosVenta(datos, precio * cantidad)
 
     const nuevosErrores: ErroresVentaPantalla = {}
-    if (!cliente) nuevosErrores.cliente = 'Ingresa el nombre del cliente.'
+    if (cliente.length < 3) nuevosErrores.cliente = 'Ingresa al menos 3 caracteres para el nombre.'
+    if (normalizarTelefono(telefono).length < 7) nuevosErrores.telefono = 'Ingresa un teléfono válido de al menos 7 dígitos.'
     if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > pantalla.stock) nuevosErrores.cantidad = `Ingresa una cantidad entre 1 y ${pantalla.stock}.`
     if (!Number.isFinite(precio) || precio <= 0) nuevosErrores.precioVenta = 'Ingresa un precio mayor a cero.'
+    if (resultadoPagos.error) nuevosErrores.pago = resultadoPagos.error
     if (!confirmacion) nuevosErrores.confirmacion = 'Confirma la verificación del modelo, la tecnología y el flex.'
 
     if (Object.keys(nuevosErrores).length) {
       setErroresVenta(nuevosErrores)
-      const primerCampo = (['cliente', 'cantidad', 'precioVenta', 'confirmacion'] as CampoVentaPantalla[]).find((campo) => nuevosErrores[campo])
+      const primerCampo = (['cliente', 'telefono', 'cantidad', 'precioVenta', 'pago', 'confirmacion'] as CampoVentaPantalla[]).find((campo) => nuevosErrores[campo])
       window.requestAnimationFrame(() => {
-        if (primerCampo) (formulario.elements.namedItem(primerCampo) as HTMLElement | null)?.focus()
+        const nombreCampo = primerCampo === 'pago' ? 'modalidadPago' : primerCampo
+        if (nombreCampo) (formulario.elements.namedItem(nombreCampo) as HTMLElement | null)?.focus()
       })
       return
     }
 
     setErroresVenta({})
-    let actualizada: Pantalla
+    setGuardandoVenta(true)
     try {
-      actualizada = await ajustarStockPantalla(pantalla.id, pantalla.stock - cantidad)
+      const venta = await registrarVenta({
+        tipoItem: 'pantalla',
+        productoCodigo: pantalla.id,
+        cantidad,
+        precioUnitario: precio,
+        cliente: { nombre: cliente, telefono },
+        pagos: resultadoPagos.pagos,
+        notas: leerTexto(datos, 'notas'),
+      })
+      setPantallas((actuales) => actuales.map((item) => (
+        item.id === pantalla.id ? { ...item, stock: venta.inventario?.stock ?? item.stock - cantidad } : item
+      )))
+      setAviso(`Venta ${venta.codigo} registrada correctamente.`)
+      cerrarVista()
+      setComprobante(venta)
     } catch (motivo) {
       setErroresVenta({
-        general: motivo instanceof Error ? motivo.message : 'No se pudo actualizar el inventario.',
+        general: motivo instanceof Error ? motivo.message : 'No se pudo registrar la venta.',
       })
-      return
+    } finally {
+      setGuardandoVenta(false)
     }
-    setPantallas((actuales) => actuales.map((item) => (
-      item.id === pantalla.id ? actualizada : item
-    )))
-    setAviso(`Stock actualizado para ${cliente}, Bs ${moneda.format(precio * cantidad)}. El comprobante de venta sigue pendiente.`)
-    cerrarVista()
   }
 
   if (cargando || errorCarga || pantallas.length === 0) {
@@ -469,14 +489,15 @@ export default function PantallasPanel({ alCambiarModulo, alSalir }: Propiedades
                 <div className="sale-summary"><img src={imagenPantalla(pantalla)} alt={`Pantalla para ${pantalla.modelo}`} /><div><b>{pantalla.modelo}</b><span>{pantalla.tecnologia} · {pantalla.tieneMarco ? 'con marco' : 'sin marco'}</span><strong>Bs {moneda.format(pantalla.precio)}</strong></div></div>
                 {Object.keys(erroresVenta).length > 0 && <p className="sale-form-error" role="alert">Revisa los campos marcados para continuar.</p>}
                 <label><span>Cliente</span><input name="cliente" placeholder="Nombre completo" required aria-invalid={Boolean(erroresVenta.cliente)} aria-describedby={erroresVenta.cliente ? 'error-pantalla-cliente' : undefined} onChange={() => limpiarErrorVenta('cliente')} />{erroresVenta.cliente && <small className="sale-field-error" id="error-pantalla-cliente">{erroresVenta.cliente}</small>}</label>
+                <label><span>Teléfono</span><input name="telefono" type="tel" placeholder="Número de contacto" required aria-invalid={Boolean(erroresVenta.telefono)} aria-describedby={erroresVenta.telefono ? 'error-pantalla-telefono' : undefined} onChange={() => limpiarErrorVenta('telefono')} />{erroresVenta.telefono && <small className="sale-field-error" id="error-pantalla-telefono">{erroresVenta.telefono}</small>}</label>
                 <div className="sale-form-pair"><label><span>Cantidad</span><input name="cantidad" type="number" min="1" max={pantalla.stock} defaultValue="1" required aria-invalid={Boolean(erroresVenta.cantidad)} aria-describedby={erroresVenta.cantidad ? 'error-pantalla-cantidad' : undefined} onChange={() => limpiarErrorVenta('cantidad')} />{erroresVenta.cantidad && <small className="sale-field-error" id="error-pantalla-cantidad">{erroresVenta.cantidad}</small>}</label><label><span>Precio unitario en Bs</span><input name="precioVenta" type="number" min="0.01" step="0.01" defaultValue={pantalla.precio} required aria-invalid={Boolean(erroresVenta.precioVenta)} aria-describedby={erroresVenta.precioVenta ? 'error-pantalla-precio' : undefined} onChange={() => limpiarErrorVenta('precioVenta')} />{erroresVenta.precioVenta && <small className="sale-field-error" id="error-pantalla-precio">{erroresVenta.precioVenta}</small>}</label></div>
                 <label><span>Destino</span><select name="destino" defaultValue="Venta de repuesto"><option>Venta de repuesto</option></select></label>
-                <label><span>Método de pago</span><select name="metodoPago" defaultValue="Efectivo"><option>Efectivo</option><option>QR</option><option>Transferencia</option><option>Mixto</option></select></label>
+                <CamposPagoVenta error={erroresVenta.pago} idError="error-pantalla-pago" alCambiar={() => limpiarErrorVenta('pago')} />
                 <label><span>Observaciones</span><textarea name="notas" placeholder="Prueba realizada, garantía o técnico responsable" /></label>
                 <label className="sale-check"><input name="confirmacion" type="checkbox" required aria-invalid={Boolean(erroresVenta.confirmacion)} aria-describedby={erroresVenta.confirmacion ? 'error-pantalla-confirmacion' : undefined} onChange={() => limpiarErrorVenta('confirmacion')} /><span>Confirmo que modelo, tecnología y flex fueron verificados antes de entregar.</span></label>
                 {erroresVenta.confirmacion && <small className="sale-field-error" id="error-pantalla-confirmacion">{erroresVenta.confirmacion}</small>}
-                <button className="drawer-primary" type="submit">Confirmar venta y descontar stock</button>
-                <small>La venta quedará registrada con su movimiento, garantía y proveedor.</small>
+                <button className="drawer-primary" type="submit" disabled={guardandoVenta}>{guardandoVenta ? 'Registrando venta…' : 'Confirmar venta y descontar stock'}</button>
+                <small>La venta, el pago y la salida de inventario se guardarán juntos.</small>
               </form>
             )}
           </section>
@@ -486,6 +507,7 @@ export default function PantallasPanel({ alCambiarModulo, alSalir }: Propiedades
       {registrando && <FormularioTaller titulo="Registrar pantalla" campos={camposPantallaAgrupados} alCerrar={cerrarRegistro} alGuardar={registrar} agrupar gestionarFoco />}
       {editando && <FormularioTaller titulo={`Editar ${pantalla.modelo}`} campos={camposEdicion} alCerrar={() => setEditando(false)} alGuardar={editarPantalla} agrupar gestionarFoco />}
       {ajustandoStock && <FormularioTaller titulo="Ajustar stock de pantalla" campos={camposStock} alCerrar={() => setAjustandoStock(false)} alGuardar={ajustarStock} gestionarFoco />}
+      {comprobante && <ComprobanteVenta comprobante={comprobante} alCerrar={() => setComprobante(null)} />}
     </main>
   )
 }

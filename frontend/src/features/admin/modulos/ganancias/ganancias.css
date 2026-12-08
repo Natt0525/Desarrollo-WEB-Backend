@@ -107,7 +107,8 @@
 .daily-gain strong { display: block; }
 .daily-gain span { color: var(--client-muted); font-size: 10px; }
 .daily-gain strong { margin-top: 4px; color: var(--earnings-green); font-size: 21px; }
-.earnings-table { width: 100%; border-collapse: collapse; }
+.earnings-table-scroll { overflow-x: auto; }
+.earnings-table { width: 100%; min-width: 960px; border-collapse: collapse; }
 .earnings-table th,
 .earnings-table td {
   padding: 14px 12px;
@@ -133,6 +134,26 @@
   border-bottom: 0;
   background: #f8f9fb;
   font-weight: 750;
+}
+.earning-correct-button {
+  padding: 7px 9px;
+  border: 1px solid #aeb8c7;
+  color: #2447b8;
+  background: #fff;
+  font: 650 11px/1.2 var(--display);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.earning-correct-button:hover { background: #eef2ff; }
+.earning-capital-dialog { max-width: 480px; }
+.earning-capital-dialog form { padding: 22px; }
+.earning-capital-dialog form > label { display: grid; gap: 7px; }
+.earning-capital-dialog form > label span { font-size: 12px; font-weight: 650; }
+.earning-capital-dialog form > label input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #aeb8c7;
+  font: 600 15px/1 var(--display);
 }
 .earnings-empty {
   min-height: 260px;
@@ -212,6 +233,7 @@
   .earnings-table tr,
   .earnings-table th,
   .earnings-table td { display: block; width: 100%; }
+  .earnings-table { min-width: 0; }
   .earnings-table tbody tr { padding: 15px 18px; border-bottom: 1px solid #cbd2dc; }
   .earnings-table tbody th,
   .earnings-table tbody td {
@@ -232,7 +254,7 @@
     font-size: 10px;
     font-weight: 650;
   }
-  .earnings-table tfoot tr { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .earnings-table tfoot tr { display: grid; grid-template-columns: repeat(4, 1fr); }
   .earnings-table tfoot th { display: none; }
   .earnings-table tfoot td { padding: 12px 8px; text-align: center; }
   .earnings-table tfoot td::before { content: attr(data-label); display: block; margin-bottom: 5px; color: var(--client-muted); font-size: 9px; }

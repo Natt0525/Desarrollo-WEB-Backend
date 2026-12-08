@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Permisos } from '../autenticacion/autenticacion.decorators.js';
 import type {
   ActualizarTecnicoDto,
   ConsultarTecnicosDto,
@@ -13,6 +14,7 @@ import {
 import { TecnicosService } from './tecnicos.service.js';
 
 @Controller('tecnicos')
+@Permisos('administracion.gestionar')
 export class TecnicosController {
   constructor(private readonly tecnicos: TecnicosService) {}
 

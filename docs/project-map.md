@@ -1,5 +1,14 @@
 # Mapa del proyecto
 
+## Acceso administrativo
+
+- Backend: `backend/src/autenticacion/`
+- Migración: `backend/database/migrations-es/004_autenticacion_sesiones.sql`
+- Roles operativos: `backend/database/migrations-es/005_roles_editor_redactor.sql`
+- Pantalla: `frontend/src/features/admin/acceso/AccesoAdmin.tsx`
+- Cliente: `frontend/src/features/admin/acceso/apiAutenticacion.ts`
+- Sesión compartida: `frontend/src/features/admin/compartido/api.ts`
+
 Este documento indica dónde está cada parte del sistema, cómo se relacionan los módulos y qué archivos deben modificarse para cada tipo de cambio.
 
 Para una explicación introductoria con ejemplos de colores, botones y guardado de datos, consulte `docs/guia-mantenimiento.pdf`. Para mantener la portada y los catálogos públicos, consulte `docs/guia-parte-publica.pdf`. Ambas guías conservan su fuente editable HTML en `docs/`.
@@ -36,10 +45,12 @@ frontend/src/main.tsx
             ├── modulos/pantallas
             ├── modulos/clientes
             ├── modulos/tecnicos
-            └── modulos/ganancias
+            ├── modulos/ganancias
+            ├── modulos/reportes
+            └── modulos/usuarios
 ```
 
-`App.tsx` decide qué área principal está visible. `PanelAdmin.tsx` decide qué módulo administrativo está activo. La navegación es compartida; Celulares, Pantallas, Clientes y Técnicos consumen la API, mientras Ganancias conserva estado temporal.
+`App.tsx` decide qué área principal está visible. `PanelAdmin.tsx` decide qué módulo administrativo está activo. La navegación es compartida y los cinco módulos administrativos consumen la API.
 
 ## Mapa del frontend
 
@@ -72,7 +83,7 @@ frontend/src/
     │   └── phone-explorer/    Visualización 3D reutilizable
     └── admin/
         ├── PanelAdmin.tsx     Selector del módulo administrativo
-        ├── acceso/            Login demostrativo
+        ├── acceso/            Autenticación y recuperación
         ├── compartido/        Infraestructura común del panel
         │   ├── NavegacionAdmin.tsx
         │   ├── FormularioTaller.tsx
@@ -88,7 +99,9 @@ frontend/src/
             ├── pantallas/
             ├── clientes/
             ├── tecnicos/
-            └── ganancias/
+            ├── ganancias/
+            ├── reportes/
+            └── usuarios/
 ```
 
 ## Qué contiene un módulo administrativo
@@ -162,7 +175,7 @@ Ruta: `frontend/src/features/admin/modulos/ganancias/`
 | --- | --- |
 | Cambiar planillas, selector de mes o formulario | `GananciasPanel.tsx` |
 | Cambiar la estructura de un trabajo diario | `modelo.ts` |
-| Cambiar trabajos iniciales | `datosGanancias.ts` |
+| Cambiar la integración persistente | `apiGanancias.ts` |
 | Cambiar la apariencia propia del módulo | `ganancias.css` |
 
 Ganancias depende de otros dos dominios:
@@ -174,6 +187,29 @@ Ganancias
 ```
 
 La relación se conserva por `tecnicoCodigo` y `clienteId`. No se deben duplicar nombres de técnicos ni modelos de celulares dentro del formulario de Ganancias.
+
+### Reportes
+
+Ruta frontend: `frontend/src/features/admin/modulos/reportes/`
+
+| Cambio | Archivo |
+| --- | --- |
+| Cambiar indicadores, gráfico o tabla | `ReportesPanel.tsx` |
+| Cambiar contratos de datos | `modelo.ts` |
+| Cambiar la integración con resumen y PDF | `apiReportes.ts` |
+| Cambiar el diseño adaptable | `reportes.css` |
+
+El cálculo y la generación PDF viven en `backend/src/reportes/`. No se deben recalcular totales de negocio de forma independiente en el frontend.
+
+### Usuarios
+
+Ruta frontend: `frontend/src/features/admin/modulos/usuarios/`
+
+- Solo una sesión con `administracion.gestionar` puede abrir el módulo o consumir sus endpoints.
+- Crea cuentas con rol Propietario, Editor, Redactor o Técnico y muestra el alcance de cada rol antes de guardar.
+- Permite buscar, filtrar, desactivar y reactivar cuentas. La sesión actual no puede desactivarse a sí misma.
+- Editor gestiona clientes, inventario y ventas, y consulta reportes; Redactor gestiona clientes y consulta reportes.
+- La navegación oculta módulos sin permiso y abre el primer módulo permitido para cada sesión.
 
 ## Infraestructura administrativa compartida
 
@@ -187,6 +223,10 @@ Ruta: `frontend/src/features/admin/compartido/`
 | `estadoTemporal.ts` | Cambiar el estado durante la sesión de los módulos todavía no conectados. |
 | `FormularioTaller.tsx` | Cambiar el formulario reutilizado por Celulares y Pantallas. |
 | `formatos.ts` | Cambiar moneda, códigos, lectura de archivos o formatos reutilizados. |
+| `apiVentas.ts` | Cambiar el contrato compartido para registrar ventas y leer comprobantes. |
+| `CamposPagoVenta.tsx` | Cambiar pagos únicos o mixtos en Celulares y Pantallas. |
+| `ComprobanteVenta.tsx` | Cambiar la vista o impresión del comprobante. |
+| `estilos/ventas.css` | Cambiar la presentación compartida de pagos y comprobantes. |
 | `estilos/panel-admin.css` | Cambiar el armazón general, navegación, inventarios y paneles. |
 | `estilos/formulario.css` | Cambiar el formulario reutilizable del taller. |
 | `estilos/registros.css` | Cambiar la apariencia base de Clientes, Técnicos y Ganancias. |
@@ -200,9 +240,9 @@ Ruta: `frontend/src/features/admin/compartido/`
 | Apariencia de la portada | `frontend/src/styles/public/` |
 | Orden de carga del CSS público | `frontend/src/styles/site.css` |
 | Anatomía fotográfica | `frontend/src/features/public/inicio/AnatomiaReparacion.tsx` |
-| Datos del catálogo público de celulares | `frontend/src/features/public/celulares/datosCelularesPublicos.ts` |
+| API del catálogo público de celulares | `frontend/src/features/public/celulares/apiCatalogoCelulares.ts` |
 | Interfaz del catálogo público de celulares | `frontend/src/features/public/celulares/CatalogoCelulares.tsx` |
-| Datos del catálogo público de pantallas | `frontend/src/features/public/pantallas/datosPantallasPublicas.ts` |
+| API del catálogo público de pantallas | `frontend/src/features/public/pantallas/apiCatalogoPantallas.ts` |
 | Interfaz del catálogo público de pantallas | `frontend/src/features/public/pantallas/CatalogoPantallas.tsx` |
 
 ## Dónde realizar cambios frecuentes
@@ -222,7 +262,7 @@ Ruta: `frontend/src/features/admin/compartido/`
 
 ## Backend
 
-`backend/src/` contiene la conexión y los primeros dominios persistentes:
+`backend/src/` contiene la conexión y los dominios persistentes:
 
 ```text
 backend/src/
@@ -232,11 +272,12 @@ backend/src/
 ├── tecnicos/                 Entidad, validación, servicio y endpoints
 ├── celulares/                Inventario, revisiones y endpoints
 ├── pantallas/                Inventario, proveedores, compatibilidades y endpoints
+├── ventas/                   Ventas, pagos, movimientos y comprobantes
 ├── main.ts
 └── app.module.ts
 ```
 
-La persistencia de Clientes, Técnicos, Celulares y Pantallas ya está implementada. El backend debe continuar creciendo por los dominios pendientes: ganancias/servicios, órdenes, ventas y autenticación. El frontend no debe conectarse directamente a MySQL.
+La persistencia de autenticación, Usuarios, Clientes, Técnicos, Celulares, Pantallas, Ganancias, Ventas, Reportes y catálogos públicos ya está implementada. Swagger está disponible en `/documentacion` fuera de producción o cuando `API_DOCS_ENABLED=true`. El flujo completo de presupuestos continúa pendiente. El frontend no debe conectarse directamente a MySQL.
 
 ## Documentación
 

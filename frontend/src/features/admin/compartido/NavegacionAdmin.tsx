@@ -1,4 +1,6 @@
 import type { ModuloAdmin } from './tipos'
+import { obtenerUsuarioSesion } from './api'
+import { modulosAdmin } from './permisosModulos'
 
 type Propiedades = {
   activo: ModuloAdmin
@@ -6,14 +8,6 @@ type Propiedades = {
   alSalir: () => void
   iconosSvg?: boolean
 }
-
-const modulos: Array<{ id: ModuloAdmin; icono: string; texto: string }> = [
-  { id: 'celulares', icono: '▣', texto: 'Celulares' },
-  { id: 'pantallas', icono: '▤', texto: 'Pantallas' },
-  { id: 'clientes', icono: '◎', texto: 'Clientes' },
-  { id: 'tecnicos', icono: '◇', texto: 'Técnicos' },
-  { id: 'ganancias', icono: '↗', texto: 'Ganancias' },
-]
 
 function IconoModulo({ modulo }: { modulo: ModuloAdmin }) {
   if (modulo === 'celulares') {
@@ -45,14 +39,28 @@ function IconoModulo({ modulo }: { modulo: ModuloAdmin }) {
     </svg>
   )
 
-  return (
+  if (modulo === 'ganancias') return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M4 19V9M10 19V5M16 19v-7M3 19h18M15 5h5v5M20 5l-7 7-3-3-6 6" />
+    </svg>
+  )
+
+  if (modulo === 'reportes') return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 3h16v18H4zM8 15v2M12 11v6M16 7v10" />
+    </svg>
+  )
+
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3.5 19a5.5 5.5 0 0111 0M16 8h5M18.5 5.5v5" />
     </svg>
   )
 }
 
 export function NavegacionAdmin({ activo, alCambiar, alSalir, iconosSvg = false }: Propiedades) {
+  const usuario = obtenerUsuarioSesion()
   return (
     <aside className="sales-rail">
       <button className="sales-mark" type="button" onClick={alSalir} aria-label="Volver a la portada">
@@ -60,7 +68,7 @@ export function NavegacionAdmin({ activo, alCambiar, alSalir, iconosSvg = false 
       </button>
 
       <nav aria-label="Módulos administrativos">
-        {modulos.map((modulo) => (
+        {modulosAdmin.filter((modulo) => usuario?.permisos.includes(modulo.permiso)).map((modulo) => (
           <button
             className={activo === modulo.id ? 'active' : ''}
             type="button"
@@ -75,8 +83,8 @@ export function NavegacionAdmin({ activo, alCambiar, alSalir, iconosSvg = false 
       </nav>
 
       <div className="rail-user">
-        <span>ZT</span>
-        <div><b>Propietario</b><small>Administrador</small></div>
+        <span>{usuario?.nombreUsuario.slice(0, 2).toUpperCase() || 'ZT'}</span>
+        <div><b>{usuario?.nombreUsuario || 'Usuario'}</b><small>{usuario?.roles.join(', ') || 'Administración'}</small></div>
       </div>
     </aside>
   )

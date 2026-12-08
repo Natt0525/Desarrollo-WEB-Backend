@@ -4,14 +4,12 @@ Este documento organiza las etapas confirmadas para construir, integrar y entreg
 
 ## Orden para retomar
 
-Orden recomendado después del punto de retomada registrado en [progress.md](progress.md). Estas tareas están pendientes; esta lista no indica que se hayan implementado.
+1. Realizar pruebas integrales con frontend, API y base de datos.
+2. Preparar Docker y una implementación de Kubernetes para la etapa 4.
 
-1. Implementar los dominios restantes de la etapa 2 y conectar Ganancias a datos persistentes de trabajos, pagos y comisiones.
-2. Conectar los catálogos públicos a datos reales mediante respuestas que excluyan IMEI, costos, proveedores y fotografías internas; actualmente usan archivos de datos de demostración.
-3. Completar autenticación y seguridad según la etapa 3 antes de publicar la administración.
-4. Completar comprobantes, reporte PDF, gráfico estadístico y documentación de API; luego realizar las pruebas integrales y la entrega de la etapa 4.
+La recuperación por correo mediante Gmail y el módulo administrativo de Usuarios quedaron completados antes de iniciar estas pruebas. El envío real por Gmail SMTP ya fue verificado localmente; cada entorno debe cargar sus propias credenciales según `recuperacion-cuenta-gmail.md`.
 
-Próxima implementación recomendada: implementar los dominios persistentes que necesita Ganancias y conectar su frontend con trabajos, pagos y comisiones. Actualizar [progress.md](progress.md) y esta lista al completar cada tarea.
+Próxima implementación recomendada: ejecutar las pruebas integrales y preparar los archivos de despliegue.
 
 ## Etapa 1: frontend funcional
 
@@ -21,9 +19,9 @@ Estado: completada.
 - Estación fotográfica de cuatro etapas con controles accesibles, recorrido automático y soporte para movimiento reducido.
 - Catálogo público de celulares de medio uso con equipos disponibles y reservados, orden por disponibilidad y consulta por WhatsApp.
 - Catálogo público de pantallas con búsqueda por modelo o código, filtros por tecnología, stock, compatibilidad y consulta por WhatsApp.
-- Acceso visible al área administrativa y pantalla de login demostrativa.
+- Acceso visible al área administrativa con autenticación persistente.
 - Panel privado enfocado actualmente en los módulos de celulares y pantallas.
-- Formularios, búsqueda, filtros, validaciones y venta temporal durante la sesión.
+- Formularios, búsqueda, filtros, validaciones y venta persistente con comprobante imprimible.
 - Revisión visual en distintos tamaños de pantalla, análisis estático y compilación de producción.
 
 ## Etapa 2: backend y persistencia
@@ -32,21 +30,21 @@ Estado: en curso.
 
 - Modelar la base de datos MySQL. Completado.
 - Configurar la conexión de NestJS con la base de datos. Completado.
-- Implementar módulos, servicios y controladores en NestJS. Clientes, Técnicos, Celulares y Pantallas completados; los demás dominios continúan pendientes.
-- Conectar clientes, órdenes, trabajos, presupuestos, inventarios, ventas, pagos y comisiones.
-- Almacenar fotografías y comprobantes de forma segura. Fotografías de celulares y pantallas completadas; comprobantes pendientes.
-- Reemplazar los datos temporales del frontend por llamadas a la API. Celulares, Pantallas, Clientes y Técnicos completados; Ganancias continúa pendiente.
-- Documentar la API con Swagger o Scalar.
+- Implementar módulos, servicios y controladores en NestJS. Clientes, Técnicos, Celulares, Pantallas, Ganancias, Ventas y Reportes completados; el flujo completo de presupuestos continúa pendiente.
+- Conectar clientes, órdenes, trabajos, presupuestos, inventarios, ventas, pagos y comisiones. Ventas, pagos e inventarios completados; el flujo completo de presupuestos continúa pendiente.
+- Almacenar fotografías y comprobantes de forma segura. Fotografías de celulares y pantallas y datos persistentes de comprobantes completados.
+- Reemplazar los datos temporales del frontend por llamadas a la API. Celulares, Pantallas, Clientes, Técnicos y Ganancias completados.
+- Documentar la API con Swagger o Scalar. Completado con Swagger en `/documentacion` y especificaciones JSON/YAML.
 
 ## Etapa 3: autenticación y seguridad
 
-Estado: pendiente.
+Estado: completada.
 
-- Crear usuarios, roles y permisos para propietaria y técnicos.
-- Cifrar contraseñas y medir su fortaleza.
-- Incorporar CAPTCHA, máximo de tres intentos y bloqueo temporal.
-- Implementar recuperación de contraseña.
-- Registrar accesos y salidas con usuario, IP, navegador, fecha y hora.
+- Usuarios, roles y permisos para propietaria, editor, redactor y técnicos, con creación, listado y cambio de estado desde el panel.
+- Contraseñas derivadas con `scrypt` y clasificación de fortaleza.
+- CAPTCHA, máximo de tres intentos y bloqueo temporal de 15 minutos.
+- Recuperación con código temporal y revocación de sesiones anteriores.
+- Bitácora de accesos y salidas con usuario, IP, navegador, fecha y hora.
 
 ## Etapa 4: entrega y despliegue
 

@@ -4,12 +4,15 @@ import PantallasPanel from './modulos/pantallas'
 import ClientesPanel from './modulos/clientes'
 import TecnicosPanel from './modulos/tecnicos'
 import GananciasPanel from './modulos/ganancias'
+import ReportesPanel from './modulos/reportes'
+import UsuariosPanel from './modulos/usuarios'
+import { obtenerModulosPermitidos } from './compartido/permisosModulos'
 import type { ModuloAdmin } from './compartido/tipos'
 
 type Propiedades = { alSalir: () => void }
 
 export default function PanelAdmin({ alSalir }: Propiedades) {
-  const [modulo, setModulo] = useState<ModuloAdmin>('celulares')
+  const [modulo, setModulo] = useState<ModuloAdmin>(() => obtenerModulosPermitidos()[0] ?? 'celulares')
 
   useEffect(() => {
     const barra = document.querySelector<HTMLElement>('.sales-rail nav')
@@ -33,6 +36,14 @@ export default function PanelAdmin({ alSalir }: Propiedades) {
 
   if (modulo === 'ganancias') {
     return <GananciasPanel alCambiarModulo={setModulo} alSalir={alSalir} />
+  }
+
+  if (modulo === 'reportes') {
+    return <ReportesPanel alCambiarModulo={setModulo} alSalir={alSalir} />
+  }
+
+  if (modulo === 'usuarios') {
+    return <UsuariosPanel alCambiarModulo={setModulo} alSalir={alSalir} />
   }
 
   return <CelularesPanel alCambiarModulo={setModulo} alSalir={alSalir} />

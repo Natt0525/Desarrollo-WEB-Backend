@@ -18,6 +18,14 @@ function readString(value: unknown, name: string, fallback: string) {
   return value;
 }
 
+function readBoolean(value: unknown, name: string, fallback: boolean) {
+  const resolved = value === undefined || value === '' ? String(fallback) : value;
+  if (resolved !== 'true' && resolved !== 'false') {
+    throw new Error(`${name} must be true or false.`);
+  }
+  return resolved;
+}
+
 export function validateEnvironment(
   configuration: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -37,6 +45,16 @@ export function validateEnvironment(
     'DB_LOGGING',
     'false',
   );
+  validated.MAIL_ENABLED = readBoolean(validated.MAIL_ENABLED, 'MAIL_ENABLED', false);
+  validated.MAIL_HOST = readString(validated.MAIL_HOST, 'MAIL_HOST', 'smtp.gmail.com');
+  validated.MAIL_PORT = readPort(validated.MAIL_PORT, 'MAIL_PORT', 465);
+  validated.MAIL_SECURE = readBoolean(validated.MAIL_SECURE, 'MAIL_SECURE', true);
+  validated.MAIL_USER = readString(validated.MAIL_USER, 'MAIL_USER', '');
+  validated.MAIL_PASSWORD = readString(validated.MAIL_PASSWORD, 'MAIL_PASSWORD', '');
+  validated.MAIL_FROM = readString(validated.MAIL_FROM, 'MAIL_FROM', '');
+  if (validated.MAIL_ENABLED === 'true' && (!validated.MAIL_USER || !validated.MAIL_PASSWORD)) {
+    throw new Error('MAIL_USER and MAIL_PASSWORD are required when MAIL_ENABLED is true.');
+  }
 
   return validated;
 }

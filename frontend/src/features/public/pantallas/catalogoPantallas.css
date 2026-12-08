@@ -207,7 +207,7 @@
   background: rgba(16, 20, 27, 0.18);
 }
 
-.pantalla-publica-imagen img {
+.pantalla-publica-imagen > img {
   width: 100%;
   height: 100%;
   max-height: 350px;
@@ -216,9 +216,23 @@
   transition: transform 0.35s ease;
 }
 
-.pantalla-publica:hover .pantalla-publica-imagen img {
+.pantalla-publica:hover .pantalla-publica-imagen > img {
   transform: translateY(-4px);
 }
+
+.pantallas-miniaturas {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+.pantallas-miniaturas button { width: 46px; height: 46px; padding: 3px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.92); cursor: pointer; }
+.pantallas-miniaturas button.activa { border-color: #2f4ba8; }
+.pantallas-miniaturas img { width: 100%; height: 100%; object-fit: contain; }
 
 .pantalla-publica-imagen > span {
   position: absolute;
@@ -602,7 +616,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pantalla-publica-imagen img,
+  .pantalla-publica-imagen > img,
   .pantallas-volver svg,
   .pantalla-publica-accion {
     transition: none;

@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { Permisos } from '../autenticacion/autenticacion.decorators.js';
 import type { ArchivoSubido } from '../archivos/almacenamiento-imagenes.js';
 import type {
   ActualizarPantallaDto,
@@ -17,6 +18,7 @@ import {
 import { PantallasService } from './pantallas.service.js';
 
 @Controller('pantallas')
+@Permisos('inventario.gestionar')
 export class PantallasController {
   constructor(private readonly pantallas: PantallasService) {}
 

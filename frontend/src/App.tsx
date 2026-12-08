@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import PaginaInicio from "./features/public/inicio/PaginaInicio";
 import "./styles/site.css";
+import { obtenerTokenSesion, type UsuarioSesion } from "./features/admin/compartido/api";
+import { salir, verificarSesion } from "./features/admin/acceso/apiAutenticacion";
 
 const AccesoAdmin = lazy(() => import("./features/admin/acceso/AccesoAdmin"));
 const PanelAdmin = lazy(() => import("./features/admin/PanelAdmin"));
@@ -23,11 +25,11 @@ function limpiarRuta(ruta: string) {
 
 function App() {
   const [accesoAbierto, setAccesoAbierto] = useState(
-    () => window.location.hash === "#administracion",
+    () => window.location.hash === "#administracion" || window.location.hash === "#inventario",
   );
-  const [panelAbierto, setPanelAbierto] = useState(
-    () => window.location.hash === "#inventario",
-  );
+  const [panelAbierto, setPanelAbierto] = useState(false);
+  const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
+  const [verificandoSesion, setVerificandoSesion] = useState(() => Boolean(obtenerTokenSesion()));
   const [catalogoAbierto, setCatalogoAbierto] = useState(
     () => window.location.hash === "#celulares-disponibles",
   );
@@ -45,6 +47,20 @@ function App() {
       window.removeEventListener("hashchange", actualizarVistaPublica);
   }, []);
 
+  useEffect(() => {
+    if (!obtenerTokenSesion()) return;
+    void verificarSesion().then((respuesta) => {
+      setUsuario(respuesta.usuario);
+      if (window.location.hash === "#inventario") {
+        setPanelAbierto(true);
+        setAccesoAbierto(false);
+      }
+    }).catch(() => {
+      setPanelAbierto(false);
+      setAccesoAbierto(window.location.hash === "#inventario");
+    }).finally(() => setVerificandoSesion(false));
+  }, []);
+
   const abrirAcceso = useCallback(() => {
     setAccesoAbierto(true);
     window.history.replaceState(null, "", "#administracion");
@@ -55,18 +71,25 @@ function App() {
     limpiarRuta("#administracion");
   }, []);
 
-  const abrirPanel = useCallback(() => {
+  const abrirPanel = useCallback((usuarioAutenticado: UsuarioSesion) => {
+    setUsuario(usuarioAutenticado);
     setAccesoAbierto(false);
     setPanelAbierto(true);
     window.history.replaceState(null, "", "#inventario");
   }, []);
 
   const cerrarPanel = useCallback(() => {
+    void salir();
+    setUsuario(null);
     setPanelAbierto(false);
     limpiarRuta("#inventario");
   }, []);
 
-  if (panelAbierto) {
+  if (verificandoSesion) {
+    return <div className="admin-loading" role="status">Verificando sesión administrativa…</div>;
+  }
+
+  if (panelAbierto && usuario) {
     return (
       <Suspense
         fallback={

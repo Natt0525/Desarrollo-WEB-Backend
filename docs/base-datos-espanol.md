@@ -47,3 +47,11 @@ Este documento identifica la función de las tablas preparadas para `bdtecnico2`
 | `movimientos_inventario` | Historial de entradas, ventas, devoluciones y correcciones. |
 
 El archivo ejecutable es `backend/database/migrations-es/001_esquema_inicial.sql`. Se aplicó en `bdtecnico2` y no modifica ni elimina `bdtecnico`.
+
+## Migración 003
+
+Mientras la autenticación está pendiente, `creado_por_usuario_id` y `recibido_por_usuario_id` admiten valores nulos. Las órdenes, trabajos, pagos y comisiones ya se gestionan desde el módulo Ganancias.
+
+## Migración 004
+
+La autenticación incorpora `sesiones_usuario`, con tokens almacenados únicamente como hash, vencimiento y revocación, y `desafios_captcha`, con respuestas cifradas, uso único y cinco minutos de vigencia.

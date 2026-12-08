@@ -1,5 +1,14 @@
 # Estructura del código
 
+## Autenticación
+
+- `backend/src/autenticacion/`: usuarios, contraseñas, sesiones, CAPTCHA, recuperación, entrega de códigos por correo y permisos.
+- `backend/src/reportes/`: resumen mensual persistente y generación del reporte PDF.
+- `backend/database/migrations-es/004_autenticacion_sesiones.sql`: sesiones y desafíos CAPTCHA.
+- `backend/database/migrations-es/005_roles_editor_redactor.sql`: roles operativos y sus permisos limitados.
+- `frontend/src/features/admin/acceso/`: ingreso, configuración inicial y recuperación.
+- `frontend/src/features/admin/compartido/api.ts`: sesión compartida y token administrativo.
+
 El proyecto separa la documentación, las referencias visuales, el frontend y el backend en directorios independientes.
 
 ## Frontend
@@ -8,16 +17,18 @@ El proyecto separa la documentación, las referencias visuales, el frontend y el
 
 - `assets/`: imágenes utilizadas por la interfaz, agrupadas por finalidad.
 - `features/public/inicio/`: portada pública, contenido editorial y anatomía fotográfica.
-- `features/public/celulares/`: catálogo público, datos publicados y estilos exclusivos de los celulares de medio uso.
-- `features/public/pantallas/`: catálogo público, datos publicados y estilos exclusivos de las pantallas de repuesto.
-- `features/admin/acceso/`: acceso administrativo demostrativo.
-- `features/admin/modulos/`: dominios administrativos agrupados en Celulares, Pantallas, Clientes, Técnicos y Ganancias.
+- `features/public/celulares/`: catálogo público, adaptador de API y estilos exclusivos de los celulares de medio uso.
+- `features/public/pantallas/`: catálogo público, adaptador de API y estilos exclusivos de las pantallas de repuesto.
+- `features/admin/acceso/`: autenticación, configuración inicial y recuperación de contraseña.
+- `features/admin/modulos/`: dominios administrativos agrupados en Celulares, Pantallas, Clientes, Técnicos, Ganancias, Reportes y Usuarios.
 - `features/admin/modulos/celulares/`: tipos, datos iniciales, campos y panel de celulares.
 - `features/admin/modulos/pantallas/`: tipos, datos iniciales, campos, estilos y panel de pantallas.
 - `features/admin/modulos/clientes/`: tipos, cliente de API, referencias de modelos y panel persistente de clientes.
 - `features/admin/modulos/tecnicos/`: tipos, cliente de API y panel persistente de técnicos.
-- `features/admin/modulos/ganancias/`: planillas diarias, datos, tipos y estilos de ganancias.
-- `features/admin/compartido/`: navegación, formulario, formatos, cliente HTTP y estado temporal para los módulos aún no conectados.
+- `features/admin/modulos/ganancias/`: planillas diarias, adaptador de API, tipos y estilos de ganancias.
+- `features/admin/modulos/reportes/`: indicadores mensuales, gráfico SVG accesible, tabla diaria y descarga PDF.
+- `features/admin/modulos/usuarios/`: creación, búsqueda y activación de cuentas con roles y permisos persistentes.
+- `features/admin/compartido/`: navegación, formulario, formatos, cliente HTTP, campos compartidos de pago y comprobante de ventas.
 - `features/admin/compartido/estilos/`: estilos utilizados por varios módulos administrativos.
 - `features/shared/phone-explorer/`: motor visual 3D aislado, sin reglas del negocio.
 - `styles/site.css`: punto de entrada que carga los estilos públicos en un orden estable.
@@ -37,10 +48,10 @@ El mapa completo de carpetas, dependencias y rutas de cambio está en `docs/proj
 | Cambiar la apariencia de la portada | `styles/public/` |
 | Cambiar el orden de carga de los estilos públicos | `styles/site.css` |
 | Cambiar las etapas fotográficas | `features/public/inicio/AnatomiaReparacion.tsx` |
-| Cambiar los equipos del catálogo público | `features/public/celulares/datosCelularesPublicos.ts` |
+| Cambiar la integración del catálogo de celulares | `features/public/celulares/apiCatalogoCelulares.ts` |
 | Cambiar la composición o los textos del catálogo | `features/public/celulares/CatalogoCelulares.tsx` |
 | Cambiar la apariencia del catálogo | `features/public/celulares/catalogoCelulares.css` |
-| Cambiar las pantallas del catálogo público | `features/public/pantallas/datosPantallasPublicas.ts` |
+| Cambiar la integración del catálogo de pantallas | `features/public/pantallas/apiCatalogoPantallas.ts` |
 | Cambiar la composición o búsqueda de pantallas | `features/public/pantallas/CatalogoPantallas.tsx` |
 | Cambiar la apariencia del catálogo de pantallas | `features/public/pantallas/catalogoPantallas.css` |
 | Añadir un módulo administrativo | `features/admin/PanelAdmin.tsx`, `features/admin/compartido/` y `features/admin/modulos/` |
@@ -50,15 +61,16 @@ El mapa completo de carpetas, dependencias y rutas de cambio está en `docs/proj
 | Cambiar datos iniciales de pantallas | `features/admin/modulos/pantallas/datosPantallas.ts` |
 | Cambiar campos del formulario de pantallas | `features/admin/modulos/pantallas/camposPantalla.ts` |
 | Cambiar reglas o interfaz de pantallas | `features/admin/modulos/pantallas/PantallasPanel.tsx` |
-| Cambiar clientes, técnicos o ganancias | `features/admin/modulos/<modulo>/` |
+| Cambiar clientes, técnicos, ganancias, reportes o usuarios | `features/admin/modulos/<modulo>/` |
 | Cambiar moneda, códigos, teléfono o imágenes | `features/admin/compartido/formatos.ts` |
 | Cambiar la URL o el manejo general de la API | `features/admin/compartido/api.ts` y `.env` |
-| Conectar un módulo todavía temporal | Su carpeta en `features/admin/modulos/`; `estadoTemporal.ts` se mantiene para Ganancias hasta reemplazarlo por su API |
+| Cambiar ventas, pagos o el comprobante | `features/admin/compartido/apiVentas.ts`, `CamposPagoVenta.tsx` y `ComprobanteVenta.tsx` |
+| Conectar un módulo todavía temporal | Su carpeta en `features/admin/modulos/` y un adaptador que use `compartido/api.ts` |
 | Cambiar apariencia compartida del panel | `features/admin/compartido/estilos/` |
 
 ## Backend
 
-`backend/src/` organiza la configuración y conexión en `config/` y `database/`. Los dominios persistentes implementados viven en `clientes/`, `tecnicos/`, `celulares/` y `pantallas/`, con entidades, esquemas de validación, servicios, controladores y módulos. El esquema aplicado actual se conserva en `backend/database/migrations/` y la versión nueva en español en `backend/database/migrations-es/`; los demás dominios siguen pendientes.
+`backend/src/` organiza la configuración y conexión en `config/` y `database/`. Los dominios persistentes implementados viven en `autenticacion/`, `clientes/`, `tecnicos/`, `celulares/`, `pantallas/`, `ganancias/`, `ventas/` y `catalogo-publico/`, con entidades, esquemas de validación, servicios, controladores y módulos. Las migraciones en español aplicadas se conservan en `backend/database/migrations-es/`.
 
 ## Convenciones
 

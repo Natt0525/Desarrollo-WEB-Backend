@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { Permisos } from '../autenticacion/autenticacion.decorators.js';
 import type { ArchivoSubido } from '../archivos/almacenamiento-imagenes.js';
 import type {
   ActualizarCelularDto,
@@ -15,6 +16,7 @@ import {
 import { CelularesService } from './celulares.service.js';
 
 @Controller('celulares')
+@Permisos('inventario.gestionar')
 export class CelularesController {
   constructor(private readonly celulares: CelularesService) {}
 

@@ -81,12 +81,12 @@
 
   <section class="page">
     <h2>1. Antes de cambiar algo</h2>
-    <div class="warning"><strong>La parte pública todavía usa datos escritos en archivos TypeScript.</strong> No consume la API del backend y no toma automáticamente los cambios realizados en el panel administrativo.</div>
+    <div class="warning"><strong>Los catálogos públicos consumen la API.</strong> Los cambios persistentes del inventario se reflejan al recargar y las respuestas públicas excluyen datos privados.</div>
     <table>
       <tr><th>Si quiere cambiar…</th><th>Debe buscar primero…</th><th>No necesita tocar…</th></tr>
       <tr><td>Un texto visible</td><td><code>.tsx</code> o <code>contenidoInicio.ts</code></td><td>CSS o backend</td></tr>
-      <tr><td>Un equipo publicado</td><td><code>datosCelularesPublicos.ts</code></td><td>Datos administrativos</td></tr>
-      <tr><td>Una pantalla publicada</td><td><code>datosPantallasPublicas.ts</code></td><td>Datos administrativos</td></tr>
+      <tr><td>Un equipo publicado</td><td>Panel administrativo de Celulares</td><td>Archivos TypeScript del catálogo</td></tr>
+      <tr><td>Una pantalla publicada</td><td>Panel administrativo de Pantallas</td><td>Archivos TypeScript del catálogo</td></tr>
       <tr><td>Color, espacio o tamaño</td><td>El CSS de esa sección</td><td>TSX, salvo que falte una clase</td></tr>
       <tr><td>Una fotografía</td><td><code>src/assets/</code> y su importación</td><td>Backend</td></tr>
       <tr><td>El número de WhatsApp</td><td>Los enlaces <code>wa.me</code> en los tres TSX públicos</td><td>Variables del backend</td></tr>
@@ -176,8 +176,8 @@ secciones = [{ id, label }]</pre>
   <section class="page">
     <h2>5. Catálogo público de celulares</h2>
     <h3>Datos publicados</h3>
-    <span class="path">frontend/src/features/public/celulares/datosCelularesPublicos.ts</span>
-    <p>Edítelo para publicar, retirar o corregir un celular. Cada objeto representa una unidad visible.</p>
+    <span class="path">frontend/src/features/public/celulares/apiCatalogoCelulares.ts</span>
+    <p>Este adaptador obtiene los celulares disponibles y reservados desde la respuesta pública del backend. Los equipos se publican, corrigen o retiran desde el inventario administrativo.</p>
     <pre>{
   id, modelo, almacenamiento, ram, color,
   estadoEstetico, bateria, precio,
@@ -198,13 +198,13 @@ secciones = [{ id, label }]</pre>
     <h3>Apariencia</h3>
     <span class="path">frontend/src/features/public/celulares/catalogoCelulares.css</span>
     <p>Edítelo para cambiar tamaños, rejilla, tarjetas, portada del catálogo, aviso final y comportamiento móvil. Sus clases empiezan principalmente con <code>catalogo-</code>.</p>
-    <div class="danger"><strong>El catálogo público y el inventario administrativo son independientes.</strong> Cambiar un celular en el panel no modifica este archivo todavía.</div>
+    <div class="danger"><strong>No conecte la vista pública al endpoint administrativo.</strong> La ruta <code>/catalogo-publico/celulares</code> excluye IMEI, costo, notas y fotografías privadas.</div>
   </section>
 
   <section class="page">
     <h2>6. Catálogo público de pantallas</h2>
     <h3>Datos publicados</h3>
-    <span class="path">frontend/src/features/public/pantallas/datosPantallasPublicas.ts</span>
+    <span class="path">frontend/src/features/public/pantallas/apiCatalogoPantallas.ts</span>
     <pre>{
   id, marca, modelo, compatibilidad,
   tecnologia: "LCD" | "Incell" | "AMOLED",
@@ -213,8 +213,8 @@ secciones = [{ id, label }]</pre>
 }</pre>
     <table>
       <tr><th>Cambio</th><th>Qué editar</th><th>Cuándo</th></tr>
-      <tr><td>Nueva referencia</td><td>Importar imagen y agregar objeto</td><td>Cuando exista una pantalla que pueda ofrecerse públicamente</td></tr>
-      <tr><td>Stock</td><td>Campo numérico <code>stock</code></td><td>Cuando cambie la disponibilidad publicada</td></tr>
+      <tr><td>Nueva referencia</td><td>Registrarla en el panel administrativo</td><td>Cuando exista una pantalla que pueda ofrecerse públicamente</td></tr>
+      <tr><td>Stock</td><td>Ajustarlo en el panel administrativo</td><td>Cuando cambie la disponibilidad publicada</td></tr>
       <tr><td>Tecnología</td><td><code>LCD</code>, <code>Incell</code> o <code>AMOLED</code></td><td>Cuando se corrija el tipo; otros valores requieren ampliar el tipo y los filtros</td></tr>
       <tr><td>Compatibilidad</td><td>Campo <code>compatibilidad</code></td><td>Cuando se agreguen o corrijan códigos de modelo</td></tr>
       <tr><td>Estado mostrado</td><td>Función <code>estadoPantalla(stock)</code></td><td>Solo al cambiar las reglas “Agotada”, “Últimas” o “Disponible”</td></tr>
@@ -359,10 +359,10 @@ npm.cmd run dev</pre>
       <tr><td>Proceso fotográfico</td><td><code>features/public/inicio/AnatomiaReparacion.tsx</code></td></tr>
       <tr><td>Variables visuales globales</td><td><code>frontend/src/index.css</code></td></tr>
       <tr><td>CSS de portada</td><td><code>frontend/src/styles/public/</code></td></tr>
-      <tr><td>Datos de celulares</td><td><code>public/celulares/datosCelularesPublicos.ts</code></td></tr>
+      <tr><td>API de celulares</td><td><code>public/celulares/apiCatalogoCelulares.ts</code></td></tr>
       <tr><td>Interfaz de celulares</td><td><code>public/celulares/CatalogoCelulares.tsx</code></td></tr>
       <tr><td>CSS de celulares</td><td><code>public/celulares/catalogoCelulares.css</code></td></tr>
-      <tr><td>Datos de pantallas</td><td><code>public/pantallas/datosPantallasPublicas.ts</code></td></tr>
+      <tr><td>API de pantallas</td><td><code>public/pantallas/apiCatalogoPantallas.ts</code></td></tr>
       <tr><td>Interfaz de pantallas</td><td><code>public/pantallas/CatalogoPantallas.tsx</code></td></tr>
       <tr><td>CSS de pantallas</td><td><code>public/pantallas/catalogoPantallas.css</code></td></tr>
       <tr><td>Fotografías</td><td><code>frontend/src/assets/</code></td></tr>

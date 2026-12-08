@@ -64,6 +64,8 @@ Este documento reúne los requisitos funcionales y técnicos proporcionados para
 - Clasificar la contraseña de un usuario nuevo como débil, intermedia o fuerte.
 - Guardar la contraseña de forma encriptada.
 - Incorporar autenticación de usuarios, login y permisos.
+- Permitir que la cuenta propietaria cree y administre otras cuentas con roles Editor, Redactor y Técnico.
+- Limitar la navegación y las operaciones de cada cuenta a los permisos asignados a su rol.
 - Incorporar un CAPTCHA para ingresar al sistema.
 - Limitar los intentos de inicio de sesión a tres.
 - Bloquear temporalmente el ingreso después de tres intentos fallidos.

@@ -1,0 +1,21 @@
+.users-table thead th:first-child { width: 24%; }
+.users-table thead th:nth-child(2) { width: 14%; }
+.users-table thead th:nth-child(3) { width: 31%; }
+.users-table thead th:nth-child(4) { width: 12%; }
+.users-table thead th:nth-child(5) { width: 19%; }
+.users-table td small { display: block; margin-top: 6px; color: var(--client-muted); font-size: 10px; line-height: 1.35; }
+.user-role, .user-status { display: inline-flex; min-height: 28px; align-items: center; padding: 0 9px; border: 1px solid #a9b8e9; color: #2447b8; background: #f1f4ff; font-size: 11px; font-weight: 750; text-transform: capitalize; }
+.user-role--propietario { color: #743f00; border-color: #d8b274; background: #fff6e6; }
+.user-role--redactor { color: #5b3488; border-color: #c3a7df; background: #f8f0ff; }
+.user-role--tecnico { color: #285865; border-color: #9bc1c8; background: #eef9fa; }
+.user-status { color: #7b302b; border-color: #d5aaa7; background: #fff1f0; }
+.user-status.is-active { color: #17623e; border-color: #8bc0a5; background: #edf9f2; }
+.user-permissions { font-weight: 700; }
+.user-security-note { margin: 4px 0 0; padding: 13px 14px; border-left: 3px solid #2447b8; background: #eaf0ff; }
+.user-security-note b { font-size: 12px; }
+.user-security-note p { margin: 4px 0 0; color: #38465d; font-size: 11px; line-height: 1.45; }
+.users-shell .client-actions button:disabled { color: #707783; border-color: #c9cdd3; background: #f2f3f5; cursor: not-allowed; }
+
+@media (max-width: 860px) {
+  .users-table td small { overflow-wrap: anywhere; }
+}

@@ -1,5 +1,77 @@
 # Progreso
 
+## Actualización - módulo de usuarios y roles operativos
+
+- Se añadió el módulo administrativo Usuarios para crear, buscar, filtrar, desactivar y reactivar cuentas persistentes.
+- Los roles nuevos `editor` y `redactor` se aplicaron en `bdtecnico2` mediante la migración `005_roles_editor_redactor.sql`.
+- Editor puede gestionar clientes, inventario y ventas, además de consultar reportes. Redactor puede gestionar clientes y consultar reportes.
+- Solo las cuentas con `administracion.gestionar` pueden abrir Usuarios o consumir sus endpoints; editor y redactor no reciben ese permiso.
+- La navegación ahora oculta módulos no autorizados y abre el primer módulo permitido para la sesión.
+- La cuenta actualmente conectada no puede desactivarse a sí misma; al desactivar otra cuenta se revocan sus sesiones abiertas.
+- Pasan build y lint de frontend y backend, además de 43 pruebas del backend en 15 archivos.
+
+## Actualización - recuperación de cuenta mediante Gmail
+
+- El código de recuperación de 15 minutos ahora puede enviarse al correo registrado mediante Gmail SMTP y una contraseña de aplicación.
+- Las credenciales se leen únicamente desde variables de entorno; `.env.example` conserva marcadores y los archivos `.env` siguen fuera de Git.
+- En producción el código nunca aparece en la respuesta. Fuera de producción se conserva el modo local cuando el correo no está configurado.
+- La API mantiene una respuesta genérica para no revelar si una cuenta existe, invalida códigos anteriores y evita generar solicitudes repetidas durante el primer minuto.
+- Si Gmail rechaza el envío, el código recién creado se invalida y el error técnico solo se registra en el backend.
+- La interfaz indica que el código llegará al correo, admite autocompletado de código único y recuerda revisar correo no deseado.
+- La configuración está explicada en `docs/recuperacion-cuenta-gmail.md`.
+- La prueba real confirmó la autenticación SMTP, una respuesta `201` al solicitar la recuperación y el envío al correo registrado de la cuenta. El remitente configurado y el destinatario del usuario pueden ser direcciones diferentes.
+- Pasan build y lint de frontend y backend, además de 37 pruebas del backend en 14 archivos.
+
+## Actualización - reportes mensuales y documentación Swagger
+
+- Se añadió el módulo administrativo Reportes con selección mensual, indicadores de ingresos, costos, comisiones, ganancia bruta y resultado neto.
+- El gráfico estadístico compara ingresos y resultado neto por día mediante SVG accesible, leyenda textual, estados negativos y una tabla equivalente.
+- `GET /reportes/mensual` calcula sus datos desde reparaciones terminadas y ventas completadas; no guarda totales duplicados.
+- `GET /reportes/mensual.pdf` genera un PDF con resumen, origen de resultados y detalle diario, protegido por `reportes.ver`.
+- Swagger está disponible en `/documentacion`, con especificaciones en `/documentacion/openapi.json` y `/documentacion/openapi.yaml`. En producción requiere `API_DOCS_ENABLED=true`.
+- Se verificó el arranque contra `bdtecnico2`, la especificación OpenAPI respondió 200 y el reporte sin sesión respondió 401.
+- Pasan build y lint de frontend y backend, además de 35 pruebas del backend en 13 archivos. El build mantiene la advertencia conocida del paquete de 588,58 kB.
+
+## Actualización - ventas, pagos y comprobantes persistentes
+
+- Se implementó el módulo `ventas` con `POST /ventas` y `GET /ventas/:codigo`, protegido por el permiso `ventas.gestionar`.
+- La venta de un celular o una pantalla registra en una sola transacción la venta, su ítem, uno o varios pagos y el movimiento de inventario. Si una parte falla, no se descuenta la existencia.
+- Los celulares quedan vendidos y las pantallas descuentan la cantidad confirmada con bloqueo pesimista para impedir ventas simultáneas sobre el mismo inventario.
+- El cliente se reutiliza por teléfono cuando ya existe o se crea con un código persistente cuando es nuevo. El usuario de la sesión queda registrado como vendedor.
+- El pago mixto conserva dos métodos y montos reales cuya suma debe coincidir con el total; no se almacena un método ficticio `mixto`.
+- Celulares y Pantallas muestran el comprobante devuelto por la API, con detalle, cliente, vendedor, pagos y acción de impresión adaptable.
+- La prueba real registró una venta temporal de Bs 400, dos pagos, un ítem y un movimiento, y redujo el stock de 3 a 1. El comprobante se recuperó por código y todos los datos temporales fueron eliminados al finalizar.
+- Pasan build y lint de frontend y backend, además de 28 pruebas del backend en 11 archivos. El build mantiene la advertencia conocida del paquete de 588,58 kB.
+
+## Actualización - autenticación y seguridad administrativa
+
+- El acceso demostrativo fue reemplazado por autenticación persistente con sesiones opacas, vencimiento y cierre revocable.
+- La primera apertura permite crear una única cuenta propietaria cuando la base todavía no tiene usuarios. Después, una propietaria puede crear usuarios con rol `propietario` o `tecnico` mediante la API.
+- Las contraseñas se derivan con `scrypt`, se clasifican por fortaleza y se rechazan cuando son débiles.
+- Cada ingreso exige un CAPTCHA de uso único. Tres contraseñas incorrectas bloquean la cuenta durante 15 minutos.
+- La recuperación usa un código de 15 minutos, cambia la contraseña y revoca sesiones anteriores. El código solo se devuelve directamente fuera de producción mientras se integra un canal de entrega.
+- Los eventos de acceso registran usuario, IP, navegador, fecha y hora. Las rutas administrativas exigen permisos.
+- Se aplicó la migración `004_autenticacion_sesiones.sql` en `bdtecnico2`. La prueba real confirmó 401 sin sesión, 200 para propietaria, 403 para técnico sin permiso y 423 al tercer fallo. Las cuentas temporales fueron eliminadas.
+- Pasan build y lint de ambos proyectos, además de 25 pruebas del backend en 10 archivos.
+## Actualización — catálogos públicos persistentes
+
+- Los catálogos públicos de celulares y pantallas dejaron de usar archivos de demostración y ahora consultan `GET /catalogo-publico/celulares` y `GET /catalogo-publico/pantallas`.
+- El módulo público devuelve únicamente datos comerciales permitidos. Excluye IMEI, costos, proveedores, cobertura interna, ubicación, notas, estado administrativo y fotografías privadas.
+- Los celulares vendidos, inactivos o dados de baja no se publican. Las pantallas inactivas o dadas de baja tampoco aparecen.
+- El frontend conserva disponibilidad, stock, filtros, búsqueda por compatibilidad y mensajes de WhatsApp; además muestra estados de carga, error, catálogo vacío y galerías persistentes.
+- La prueba real confirmó los filtros y comparó las claves públicas con marcadores privados. Los registros temporales se eliminaron al finalizar.
+- Las validaciones pasan: build y lint de frontend y backend, además de 24 pruebas del backend en 9 archivos.
+
+## Actualización — Ganancias persistentes
+
+- Ganancias dejó de usar datos temporales y ahora carga clientes, técnicos, trabajos, pagos y comisiones mediante la API NestJS.
+- Se implementó `GET /ganancias`, `POST /ganancias` y `PATCH /ganancias/:id/capital` con transacciones TypeORM sobre órdenes, trabajos, pagos y comisiones.
+- Cada trabajo terminado conserva su orden, cliente, modelo, técnico, monto cobrado y capital. La comisión técnica permanece fija en 50 % de la ganancia positiva.
+- El capital puede corregirse después del registro; la API recalcula la ganancia y la comisión en la misma operación.
+- Se aplicó la migración `003_usuarios_opcionales_registro_servicios.sql` en `bdtecnico2` para permitir registros antes de implementar autenticación.
+- Se verificó el recorrido real con un trabajo de Bs 300, capital inicial de Bs 100 y corrección a Bs 120. La API devolvió Bs 180 de ganancia y Bs 90 de comisión; todos los datos temporales se eliminaron al finalizar.
+- Las validaciones pasan: build y lint de frontend y backend, además de 22 pruebas del backend en 8 archivos. El build mantiene la advertencia conocida por un paquete de 588,58 kB.
+
 Este documento registra el avance confirmado de la implementación.
 
 ## Punto de retomada — 7 de diciembre de 2026
@@ -107,7 +179,7 @@ La sesión terminó después de traducir el esquema y conectar el backend a `bdt
 - Ganancias permite seleccionar únicamente técnicos activos del módulo Técnicos y conserva la relación mediante su código.
 - Ganancias permite registrar trabajos únicamente para celulares asociados a clientes activos.
 - La navegación adaptable presenta Celulares, Pantallas, Clientes, Técnicos y Ganancias.
-- Celulares, Pantallas, Clientes y Técnicos cargan y actualizan datos mediante la API NestJS; Ganancias todavía mantiene estado temporal.
+- Celulares, Pantallas, Clientes, Técnicos y Ganancias cargan y actualizan datos mediante la API NestJS.
 - Los paneles muestran estados de carga, error y base vacía, y permiten registrar el primer elemento sin datos de demostración.
 - Los cambios de disponibilidad de celulares y de stock de pantallas se guardan en `bdtecnico2`; el registro completo de ventas y comprobantes continúa pendiente.
 - La compilación y el análisis estático finalizan sin errores; la advertencia de tamaño del frontend se registra en el punto de retomada.

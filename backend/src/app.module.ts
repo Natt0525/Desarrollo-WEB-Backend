@@ -9,6 +9,11 @@ import { validateEnvironment } from './config/environment.js';
 import { DatabaseHealthController } from './database/database-health.controller.js';
 import { TecnicosModule } from './tecnicos/tecnicos.module.js';
 import { PantallasModule } from './pantallas/pantallas.module.js';
+import { GananciasModule } from './ganancias/ganancias.module.js';
+import { CatalogoPublicoModule } from './catalogo-publico/catalogo-publico.module.js';
+import { AutenticacionModule } from './autenticacion/autenticacion.module.js';
+import { VentasModule } from './ventas/ventas.module.js';
+import { ReportesModule } from './reportes/reportes.module.js';
 
 @Module({
   imports: [
@@ -39,6 +44,11 @@ import { PantallasModule } from './pantallas/pantallas.module.js';
     TecnicosModule,
     CelularesModule,
     PantallasModule,
+    GananciasModule,
+    CatalogoPublicoModule,
+    AutenticacionModule,
+    VentasModule,
+    ReportesModule,
   ],
   controllers: [AppController, DatabaseHealthController],
   providers: [AppService],

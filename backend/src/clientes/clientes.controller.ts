@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Permisos } from '../autenticacion/autenticacion.decorators.js';
 import type {
   ActualizarClienteDto,
   ConsultarClientesDto,
@@ -13,6 +14,7 @@ import {
 import { ClientesService } from './clientes.service.js';
 
 @Controller('clientes')
+@Permisos('clientes.gestionar')
 export class ClientesController {
   constructor(private readonly clientes: ClientesService) {}
 

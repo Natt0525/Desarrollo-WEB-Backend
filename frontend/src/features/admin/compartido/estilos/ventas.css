@@ -1,0 +1,51 @@
+.sale-payment-fields { margin: 18px 0 0; padding: 16px; border: 1px solid #c5cad2; }
+.sale-payment-fields legend { padding: 0 7px; font-size: 12px; font-weight: 700; }
+.sale-payment-fields label { display: block; }
+.sale-payment-fields label > span { display: block; margin-bottom: 8px; color: #566170; font-size: 12px; font-weight: 650; }
+.sale-payment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.sale-mixed-payments { display: grid; gap: 14px; }
+.sale-mixed-payments .sale-payment-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 12px; border-top: 1px solid #d8dce3; }
+.receipt-layer { position: fixed; z-index: 140; inset: 0; display: grid; place-items: center; padding: 20px; }
+.receipt-backdrop { position: absolute; inset: 0; width: 100%; border: 0; background: rgba(8, 12, 18, 0.72); cursor: pointer; }
+.sale-receipt { position: relative; width: min(720px, 100%); max-height: calc(100vh - 40px); overflow: auto; color: #101318; background: #fff; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3); }
+.sale-receipt > header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 26px; color: #fff; background: #101318; }
+.sale-receipt > header span { color: #9eb2ff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.sale-receipt > header h2 { margin: 6px 0 0; font-size: clamp(20px, 3vw, 29px); }
+.sale-receipt > header button { width: 44px; height: 44px; border: 1px solid #59616e; color: #fff; background: transparent; font-size: 25px; cursor: pointer; }
+.receipt-brand { display: flex; justify-content: space-between; gap: 16px; padding: 22px 26px 10px; }
+.receipt-brand b { color: #174dff; font-size: 20px; }
+.receipt-brand span { color: #69717e; font-size: 12px; }
+.receipt-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; padding: 15px 26px 24px; }
+.receipt-meta div { padding-bottom: 10px; border-bottom: 1px solid #e0e3e8; }
+.receipt-meta dt { color: #69717e; font-size: 11px; }
+.receipt-meta dd { margin: 5px 0 0; font-size: 14px; font-weight: 650; }
+.sale-receipt table { width: calc(100% - 52px); margin: 0 26px; border-collapse: collapse; font-size: 12px; }
+.sale-receipt th, .sale-receipt td { padding: 12px 8px; border-bottom: 1px solid #d8dce3; text-align: right; }
+.sale-receipt th:first-child, .sale-receipt td:first-child { text-align: left; }
+.sale-receipt td small { display: block; margin-top: 5px; color: #69717e; }
+.sale-receipt tfoot td, .sale-receipt tfoot th { color: #174dff; font-size: 15px; border-bottom: 0; }
+.receipt-payments { margin: 15px 26px 0; padding: 15px; background: #f2f4f8; }
+.receipt-payments h3 { margin: 0 0 10px; font-size: 13px; }
+.receipt-payments p { display: flex; justify-content: space-between; gap: 16px; margin: 7px 0; font-size: 12px; }
+.receipt-notes { margin: 16px 26px 0; color: #4e5662; font-size: 12px; line-height: 1.5; }
+.sale-receipt > footer { display: flex; justify-content: flex-end; gap: 10px; padding: 24px 26px; }
+.sale-receipt > footer button { min-height: 46px; padding: 0 18px; border: 1px solid #174dff; font-weight: 700; cursor: pointer; }
+.receipt-secondary { color: #174dff; background: #fff; }
+.receipt-primary { color: #fff; background: #174dff; }
+@media (max-width: 650px) {
+  .sale-payment-grid, .sale-mixed-payments .sale-payment-grid, .receipt-meta { grid-template-columns: 1fr; }
+  .receipt-layer { padding: 0; }
+  .sale-receipt { width: 100%; max-height: 100vh; }
+  .sale-receipt table { width: calc(100% - 28px); margin-inline: 14px; font-size: 11px; }
+  .sale-receipt th, .sale-receipt td { padding-inline: 4px; }
+  .sale-receipt > footer { position: sticky; bottom: 0; background: #fff; }
+}
+@media print {
+  body > * { visibility: hidden !important; }
+  .receipt-layer, .receipt-layer * { visibility: visible !important; }
+  .receipt-layer { position: absolute; inset: 0; display: block; padding: 0; }
+  .receipt-backdrop, .sale-receipt > header button, .sale-receipt > footer { display: none !important; }
+  .sale-receipt { width: 100%; max-height: none; overflow: visible; box-shadow: none; }
+  .sale-receipt > header { color: #000; background: #fff; border-bottom: 2px solid #000; }
+  .sale-receipt > header span, .receipt-brand b, .sale-receipt tfoot td, .sale-receipt tfoot th { color: #000; }
+}
