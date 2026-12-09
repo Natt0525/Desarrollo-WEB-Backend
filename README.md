@@ -1,5 +1,9 @@
 # Proyecto Celus
 
+Repositorio de código: [Natt0525/Desarrollo-WEB-Backend](https://github.com/Natt0525/Desarrollo-WEB-Backend)
+
+La aplicación web todavía no tiene una dirección pública de despliegue. Su preparación con Docker y Kubernetes permanece registrada en el [plan de implementación](docs/implementation-plan.md#etapa-4-entrega-y-despliegue).
+
 ## Retomar el proyecto
 
 Leer primero [el punto de retomada](docs/progress.md) para conocer el estado guardado y después [el orden de tareas pendientes](docs/implementation-plan.md#orden-para-retomar).

@@ -1,5 +1,54 @@
 # Progreso
 
+## Actualización - publicación del código y documentación (8 de diciembre de 2026)
+
+- La rama principal del proyecto se publica en `https://github.com/Natt0525/Desarrollo-WEB-Backend`.
+- Se actualizaron el README, el plan de implementación, el mapa del proyecto, los escenarios de prueba y los informes de auditoría para reflejar los cambios de navegación móvil, fortaleza de contraseña, bloqueo transaccional y límites de frecuencia.
+- Las credenciales y archivos `.env` locales continúan excluidos del repositorio. La captura local `quepaso.png` no forma parte de la publicación.
+- La dirección pública de la aplicación todavía está pendiente; se documentará después de completar Docker, Kubernetes y la validación del despliegue.
+- Próximo paso funcional: H-05, consulta administrativa paginada de la bitácora de accesos.
+
+## Actualización - límites de frecuencia en autenticación (8 de diciembre de 2026)
+
+- Se completó la protección de aplicación de H-03/A-03 con `@nestjs/throttler` 6.8.0, compatible con NestJS 12. Solo las rutas sensibles llevan el guard; estado, sesión, cierre y los demás módulos no se limitan por accidente.
+- Los límites se aplican por IP y, donde existe un identificador, también por cuenta o token normalizado: CAPTCHA 30/5 min por IP; login 15/15 min por IP y 10/15 min por cuenta; recuperación 5/15 min por IP y 3/15 min por cuenta; restablecimiento 10/15 min por IP y 5/15 min por token; bootstrap 5/h por IP y 3/h por usuario.
+- Al excederlos la API responde `429`, un mensaje en español, encabezados `Retry-After-*` y encabezados de límite/restante para las solicitudes permitidas.
+- `TRUST_PROXY_HOPS` permite declarar de 0 a 10 proxies conocidos. El valor seguro por defecto es 0, por lo que no se aceptan direcciones reenviadas si el despliegue no lo configura explícitamente.
+- Se añadieron cinco pruebas HTTP del limitador: IP compartida con cuentas diferentes, una cuenta desde IP distintas, CAPTCHA, login, bootstrap, restablecimiento y confirmación de rutas no afectadas. Las 61 pruebas habituales pasan en 19 archivos.
+- Las 11 pruebas integrales de bloqueo también pasan con el guard aislado, porque validan H-02 por separado. No quedan bases temporales; `GET /health/database` continúa respondiendo `ok` para `bdtecnico2`.
+- Build y lint del backend pasan. `npm audit --omit=dev` informa 0 vulnerabilidades de producción. npm muestra avisos de motor en herramientas de desarrollo de Nest/Angular porque Node 24.11.1 es anterior a 24.15.0; no afectan el build ni las pruebas, pero conviene actualizar Node antes del despliegue.
+- El almacenamiento del limitador es local a cada proceso, tal como provee NestJS. Al desplegar varias réplicas se deberá añadir un almacén compartido o el límite equivalente en el proxy/ingress; esa parte se realizará junto con Docker/Kubernetes.
+- Próximo paso: H-05, consulta administrativa paginada de la bitácora de accesos.
+
+## Actualización - contador de intentos y prueba de bloqueo (8 de diciembre de 2026)
+
+- Se cerró H-02: el ingreso adquiere un bloqueo de escritura sobre la fila del usuario antes de leer o modificar sus intentos. El contador, la sesión y el evento de acceso se guardan dentro de la misma transacción.
+- Los rechazos 401/423 se responden después de confirmar la transacción, para conservar los fallos y la bitácora. Si falla la escritura de la bitácora, se revierten las modificaciones del intento y no queda una sesión nueva.
+- Tres errores consecutivos bloquean durante 15 minutos. Los intentos durante el bloqueo se registran como `inicio_fallido`, sin extender el vencimiento. Una clave correcta reinicia el contador; al vencer el bloqueo comienza un nuevo ciclo.
+- El CAPTCHA matemático se conserva y su consumo ahora es condicional/atómico: una solicitud concurrente no puede reutilizarlo. Un CAPTCHA incorrecto o vencido no consume intentos de contraseña.
+- Se mapeó la columna existente `fecha_evento` como `fechaEvento` y se registra explícitamente con la hora del evento. No se modificó el esquema ni se habilitó `synchronize`.
+- Se incorporó `npm.cmd run test:auth:integration`: 11 casos HTTP con NestJS, repositorios reales y MariaDB, reloj controlado, tres/seis intentos concurrentes, nombre/correo, CAPTCHA de uso único, rollback, sesión revocada y campos completos de bitácora.
+- Las pruebas crean una base aislada de nombre aleatorio, aplican las migraciones 001 y 004 allí y la eliminan al terminar. La primera ejecución aprobó los casos pero perdió conexión durante la limpieza; después de iniciar MariaDB se retiró esa base y la ejecución completa pasó. Se confirmó que no quedan bases temporales de autenticación; los registros del taller no se usaron para las pruebas.
+- Validación: build y lint del backend correctos, 55 pruebas habituales y 11 de integración aprobadas. `start:dev` arrancó y `GET /health/database` respondió `ok` para `bdtecnico2` en MariaDB 10.4.32. Sigue pendiente repetir en MySQL si se exige ese motor en la entrega.
+- Próximo paso: H-03 (límites de frecuencia) y H-05 (endpoint/pantalla de consulta administrativa de bitácora; el mapeo de fecha ya está completo).
+
+## Actualización - navegación móvil y fortaleza de contraseña (8 de diciembre de 2026)
+
+- Se completaron los cambios iniciados del indicador compartido `CampoContrasenaNueva`: muestra Sin evaluar, Débil, Intermedia o Fuerte en creación de propietario, recuperación y creación de usuarios. La ayuda es textual, accesible y usa los mismos criterios del backend; las claves inválidas no se envían.
+- Se corrigió H-01 con una única fila móvil desplazable para los ocho módulos. Se retiraron las reglas contradictorias de Pantallas, Clientes y Órdenes; la barra reserva espacio para el área segura del dispositivo.
+- `NavegacionAdmin` centra la opción activa al montarse y al cambiar el tamaño; también mantiene visible el foco al usar Tab. El ancho de las opciones permite ampliar el texto sin recortar sus etiquetas.
+- `frontend/scripts/verificar-auditoria-ui.mjs` verificó los ocho módulos a 320, 375, 390, 768 y 1024 px, además de 844 × 390 horizontal: 48 combinaciones sin desbordamiento de página y con controles de al menos 44 × 44 px. También comprobó teclado y texto del menú al 200 %.
+- Se verificaron 12 estados de contraseña en los tres formularios, el error accesible y la ausencia de envío al intentar crear un usuario inválido. Las 60 comprobaciones usan una API simulada y listados vacíos: no modifican la base y no sustituyen la prueba integral ni la revisión en teléfono físico.
+- Evidencias: `pruebas/auditoria-ui/resultado.json` y seis capturas. Pasan build y lint del frontend; persiste la advertencia conocida de Three.js de 588,58 kB. El backend no cambió en este paso.
+- Siguiente paso: H-02, actualización atómica de intentos y pruebas de bloqueo/bitácora; después H-03 (límites de frecuencia) y H-05 (consulta administrativa de bitácora).
+
+## Actualización - auditoría de requisitos académicos
+
+- Se contrastaron los catorce requisitos de evaluación con frontend, backend, migraciones, permisos, pruebas y documentación; el informe completo quedó en `docs/auditoria-requisitos-academicos-2026-12-08.md`.
+- Nueve requisitos cumplen plenamente, tres cumplen con observaciones, la recuperación cumple condicionada a la configuración SMTP de producción y el funcionamiento móvil se considera parcial hasta corregir y probar la navegación con ocho módulos.
+- Las brechas prioritarias son la barra móvil de Celulares/Pantallas, el indicador visible de fortaleza, las pruebas de bloqueo/bitácora y una consulta administrativa de los registros de acceso.
+- Pasan build y lint de frontend y backend, además de 55 pruebas del backend en 18 archivos. El build conserva el chunk diferido conocido de Three.js de 588,58 kB.
+
 ## Actualización - auditoría de seguridad
 
 - Se auditó autenticación, permisos, exposición de datos, archivos, configuración HTTP, sesiones, consultas y dependencias.

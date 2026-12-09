@@ -1105,9 +1105,10 @@
     z-index: 20;
     inset: auto 0 0;
     width: 100%;
-    height: 66px;
+    height: calc(74px + env(safe-area-inset-bottom));
     display: block;
-    padding: 7px 12px;
+    padding: 7px max(12px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    box-sizing: border-box;
   }
   .sales-mark,
   .rail-user {
@@ -1115,15 +1116,25 @@
   }
   .sales-rail nav {
     height: 100%;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(max-content, 1fr);
+    grid-template-columns: none;
+    overflow-x: auto;
+    scrollbar-width: thin;
     gap: 2px;
     margin: 0;
   }
   .sales-rail nav button {
+    min-width: 82px;
     min-height: 52px;
     grid-template-columns: 1fr;
     place-items: center;
-    font-size: 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .sales-rail nav button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
   }
   .sales-rail nav button i {
     font-size: 17px;
@@ -1133,7 +1144,7 @@
     margin-top: 3px;
   }
   .sales-workspace {
-    padding: 0 16px 96px;
+    padding: 0 16px calc(104px + env(safe-area-inset-bottom));
   }
   .sales-topbar {
     min-height: 104px;
@@ -1728,14 +1739,6 @@
 }
 
 @media (max-width: 860px) {
-  .phone-shell .sales-rail {
-    height: calc(66px + env(safe-area-inset-bottom));
-    padding-bottom: max(7px, env(safe-area-inset-bottom));
-    box-sizing: border-box;
-  }
-  .phone-shell .sales-workspace {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
-  }
   .phone-shell .workshop-dialog {
     height: 100dvh;
   }

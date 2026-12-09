@@ -13,6 +13,7 @@ describe('validateEnvironment', () => {
     expect(result.DB_PORT).toBe(3306);
     expect(result.DB_PASSWORD).toBe('');
     expect(result.DB_LOGGING).toBe('false');
+    expect(result.TRUST_PROXY_HOPS).toBe(0);
     expect(result.MAIL_ENABLED).toBe('false');
     expect(result.MAIL_HOST).toBe('smtp.gmail.com');
     expect(result.MAIL_PORT).toBe(465);
@@ -46,5 +47,16 @@ describe('validateEnvironment', () => {
       DB_DATABASE: 'bdtecnico',
       MAIL_ENABLED: 'true',
     })).toThrow('MAIL_USER and MAIL_PASSWORD are required');
+  });
+
+  it('accepts only an explicit bounded proxy hop count', () => {
+    const base = {
+      DB_HOST: '127.0.0.1',
+      DB_USERNAME: 'database_user',
+      DB_DATABASE: 'bdtecnico',
+    };
+    expect(validateEnvironment({ ...base, TRUST_PROXY_HOPS: '2' }).TRUST_PROXY_HOPS).toBe(2);
+    expect(() => validateEnvironment({ ...base, TRUST_PROXY_HOPS: '-1' })).toThrow('TRUST_PROXY_HOPS');
+    expect(() => validateEnvironment({ ...base, TRUST_PROXY_HOPS: 'todos' })).toThrow('TRUST_PROXY_HOPS');
   });
 });

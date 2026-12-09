@@ -1,0 +1,594 @@
+{
+  "tipo": "Interfaz con API simulada; sin escrituras reales",
+  "resultados": [
+    {
+      "modulo": "Celulares",
+      "width": 320,
+      "height": 740,
+      "pagina": 320,
+      "ancho": 320,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Pantallas",
+      "width": 320,
+      "height": 740,
+      "pagina": 320,
+      "ancho": 320,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Clientes",
+      "width": 320,
+      "height": 740,
+      "pagina": 320,
+      "ancho": 320,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Órdenes",
+      "width": 320,
+      "height": 740,
+      "pagina": 320,
+      "ancho": 320,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Técnicos",
+      "width": 320,
+      "height": 740,
+      "pagina": 320,
+      "ancho": 320,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Ganancias",
+      "width": 320,
+      "height": 740,
+      "pagina": 320,
+      "ancho": 320,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Reportes",
+      "width": 320,
+      "height": 740,
+      "pagina": 320,
+      "ancho": 320,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Usuarios",
+      "width": 320,
+      "height": 740,
+      "pagina": 320,
+      "ancho": 320,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Celulares",
+      "width": 375,
+      "height": 812,
+      "pagina": 375,
+      "ancho": 375,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Pantallas",
+      "width": 375,
+      "height": 812,
+      "pagina": 375,
+      "ancho": 375,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Clientes",
+      "width": 375,
+      "height": 812,
+      "pagina": 375,
+      "ancho": 375,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Órdenes",
+      "width": 375,
+      "height": 812,
+      "pagina": 375,
+      "ancho": 375,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Técnicos",
+      "width": 375,
+      "height": 812,
+      "pagina": 375,
+      "ancho": 375,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Ganancias",
+      "width": 375,
+      "height": 812,
+      "pagina": 375,
+      "ancho": 375,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Reportes",
+      "width": 375,
+      "height": 812,
+      "pagina": 375,
+      "ancho": 375,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Usuarios",
+      "width": 375,
+      "height": 812,
+      "pagina": 375,
+      "ancho": 375,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Celulares",
+      "width": 390,
+      "height": 844,
+      "pagina": 390,
+      "ancho": 390,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Pantallas",
+      "width": 390,
+      "height": 844,
+      "pagina": 390,
+      "ancho": 390,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Clientes",
+      "width": 390,
+      "height": 844,
+      "pagina": 390,
+      "ancho": 390,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Órdenes",
+      "width": 390,
+      "height": 844,
+      "pagina": 390,
+      "ancho": 390,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Técnicos",
+      "width": 390,
+      "height": 844,
+      "pagina": 390,
+      "ancho": 390,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Ganancias",
+      "width": 390,
+      "height": 844,
+      "pagina": 390,
+      "ancho": 390,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Reportes",
+      "width": 390,
+      "height": 844,
+      "pagina": 390,
+      "ancho": 390,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Usuarios",
+      "width": 390,
+      "height": 844,
+      "pagina": 390,
+      "ancho": 390,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Celulares",
+      "width": 768,
+      "height": 1024,
+      "pagina": 768,
+      "ancho": 768,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Pantallas",
+      "width": 768,
+      "height": 1024,
+      "pagina": 768,
+      "ancho": 768,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Clientes",
+      "width": 768,
+      "height": 1024,
+      "pagina": 768,
+      "ancho": 768,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Órdenes",
+      "width": 768,
+      "height": 1024,
+      "pagina": 768,
+      "ancho": 768,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Técnicos",
+      "width": 768,
+      "height": 1024,
+      "pagina": 768,
+      "ancho": 768,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Ganancias",
+      "width": 768,
+      "height": 1024,
+      "pagina": 768,
+      "ancho": 768,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Reportes",
+      "width": 768,
+      "height": 1024,
+      "pagina": 753,
+      "ancho": 768,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Usuarios",
+      "width": 768,
+      "height": 1024,
+      "pagina": 768,
+      "ancho": 768,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Celulares",
+      "width": 1024,
+      "height": 768,
+      "pagina": 1024,
+      "ancho": 1024,
+      "mismaFila": false,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Pantallas",
+      "width": 1024,
+      "height": 768,
+      "pagina": 1024,
+      "ancho": 1024,
+      "mismaFila": false,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Clientes",
+      "width": 1024,
+      "height": 768,
+      "pagina": 1024,
+      "ancho": 1024,
+      "mismaFila": false,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Órdenes",
+      "width": 1024,
+      "height": 768,
+      "pagina": 1024,
+      "ancho": 1024,
+      "mismaFila": false,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Técnicos",
+      "width": 1024,
+      "height": 768,
+      "pagina": 1024,
+      "ancho": 1024,
+      "mismaFila": false,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Ganancias",
+      "width": 1024,
+      "height": 768,
+      "pagina": 1024,
+      "ancho": 1024,
+      "mismaFila": false,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Reportes",
+      "width": 1024,
+      "height": 768,
+      "pagina": 1009,
+      "ancho": 1024,
+      "mismaFila": false,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Usuarios",
+      "width": 1024,
+      "height": 768,
+      "pagina": 1024,
+      "ancho": 1024,
+      "mismaFila": false,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Celulares",
+      "width": 844,
+      "height": 390,
+      "pagina": 829,
+      "ancho": 844,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Pantallas",
+      "width": 844,
+      "height": 390,
+      "pagina": 829,
+      "ancho": 844,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Clientes",
+      "width": 844,
+      "height": 390,
+      "pagina": 829,
+      "ancho": 844,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Órdenes",
+      "width": 844,
+      "height": 390,
+      "pagina": 829,
+      "ancho": 844,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Técnicos",
+      "width": 844,
+      "height": 390,
+      "pagina": 829,
+      "ancho": 844,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Ganancias",
+      "width": 844,
+      "height": 390,
+      "pagina": 829,
+      "ancho": 844,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Reportes",
+      "width": 844,
+      "height": 390,
+      "pagina": 829,
+      "ancho": 844,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Usuarios",
+      "width": 844,
+      "height": 390,
+      "pagina": 829,
+      "ancho": 844,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "escenario": "usuarios",
+      "nivel": "Débil",
+      "valido": false
+    },
+    {
+      "escenario": "usuarios",
+      "nivel": "Intermedia",
+      "valido": true
+    },
+    {
+      "escenario": "usuarios",
+      "nivel": "Fuerte",
+      "valido": true
+    },
+    {
+      "escenario": "usuarios",
+      "nivel": "Sin evaluar",
+      "valido": false
+    },
+    {
+      "escenario": "configuracion",
+      "nivel": "Débil",
+      "valido": false
+    },
+    {
+      "escenario": "configuracion",
+      "nivel": "Intermedia",
+      "valido": true
+    },
+    {
+      "escenario": "configuracion",
+      "nivel": "Fuerte",
+      "valido": true
+    },
+    {
+      "escenario": "configuracion",
+      "nivel": "Sin evaluar",
+      "valido": false
+    },
+    {
+      "escenario": "recuperacion",
+      "nivel": "Débil",
+      "valido": false
+    },
+    {
+      "escenario": "recuperacion",
+      "nivel": "Intermedia",
+      "valido": true
+    },
+    {
+      "escenario": "recuperacion",
+      "nivel": "Fuerte",
+      "valido": true
+    },
+    {
+      "escenario": "recuperacion",
+      "nivel": "Sin evaluar",
+      "valido": false
+    }
+  ],
+  "errores": []
+}

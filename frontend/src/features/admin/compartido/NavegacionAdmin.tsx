@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { ModuloAdmin } from './tipos'
 import { obtenerUsuarioSesion } from './api'
 import { modulosAdmin } from './permisosModulos'
@@ -7,6 +8,12 @@ type Propiedades = {
   alCambiar: (modulo: ModuloAdmin) => void
   alSalir: () => void
   iconosSvg?: boolean
+}
+
+function centrarOpcion(barra: HTMLElement, boton: HTMLElement) {
+  if (!window.matchMedia('(max-width: 860px)').matches) return
+  const margen = boton.getBoundingClientRect().left - barra.getBoundingClientRect().left
+  barra.scrollLeft += margen - (barra.clientWidth - boton.clientWidth) / 2
 }
 
 function IconoModulo({ modulo }: { modulo: ModuloAdmin }) {
@@ -67,19 +74,36 @@ function IconoModulo({ modulo }: { modulo: ModuloAdmin }) {
 
 export function NavegacionAdmin({ activo, alCambiar, alSalir, iconosSvg = false }: Propiedades) {
   const usuario = obtenerUsuarioSesion()
+  const navegacionRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const barra = navegacionRef.current
+    if (!barra) return
+    const mostrarActivo = () => {
+      const boton = barra.querySelector<HTMLElement>('[aria-current="page"]')
+      if (boton) centrarOpcion(barra, boton)
+    }
+    mostrarActivo()
+    const observador = new ResizeObserver(mostrarActivo)
+    observador.observe(barra)
+    return () => observador.disconnect()
+  }, [activo])
   return (
     <aside className="sales-rail">
       <button className="sales-mark" type="button" onClick={alSalir} aria-label="Volver a la portada">
         <b>Z</b><span>ZION<br />TECH</span>
       </button>
 
-      <nav aria-label="Módulos administrativos">
+      <nav ref={navegacionRef} aria-label="Módulos administrativos">
         {modulosAdmin.filter((modulo) => usuario?.permisos.includes(modulo.permiso)).map((modulo) => (
           <button
             className={activo === modulo.id ? 'active' : ''}
             type="button"
             key={modulo.id}
             aria-current={activo === modulo.id ? 'page' : undefined}
+            onFocus={(evento) => {
+              if (navegacionRef.current) centrarOpcion(navegacionRef.current, evento.currentTarget)
+            }}
             onClick={() => alCambiar(modulo.id)}
           >
             {iconosSvg ? <IconoModulo modulo={modulo.id} /> : <i aria-hidden="true">{modulo.icono}</i>}

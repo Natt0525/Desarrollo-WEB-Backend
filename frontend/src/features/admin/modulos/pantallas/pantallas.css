@@ -486,9 +486,6 @@
   }
 }
 @media (max-width: 860px) {
-  .sales-rail nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .screen-totals {
     grid-template-columns: 1fr 1fr;
   }
@@ -534,9 +531,6 @@
   }
 }
 @media (max-width: 520px) {
-  .sales-rail nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .sales-rail nav button {
     font-size: 12px;
   }
@@ -868,14 +862,6 @@
 }
 
 @media (max-width: 860px) {
-  .screen-shell .sales-rail {
-    height: calc(66px + env(safe-area-inset-bottom));
-    padding-bottom: max(7px, env(safe-area-inset-bottom));
-    box-sizing: border-box;
-  }
-  .screen-shell .sales-workspace {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
-  }
   .screen-shell .workshop-dialog {
     height: 100dvh;
   }

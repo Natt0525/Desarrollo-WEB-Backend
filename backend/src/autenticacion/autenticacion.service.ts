@@ -120,46 +120,62 @@ export class AutenticacionService {
 
   async login(datos: LoginDto, contexto: Contexto) {
     await this.validarCaptcha(datos.captchaId, datos.captchaRespuesta);
-    const usuario = await this.buscarUsuario(datos.usuario);
-    if (!usuario || !usuario.activo || usuario.fechaBaja) {
-      await this.registrar(null, datos.usuario, 'inicio_fallido', contexto);
-      throw new UnauthorizedException('Usuario o contraseña incorrectos.');
-    }
-    const ahora = new Date();
-    if (usuario.bloqueadoHasta && usuario.bloqueadoHasta > ahora) {
-      throw new HttpException(`Cuenta bloqueada temporalmente hasta ${usuario.bloqueadoHasta.toISOString()}.`, HttpStatus.LOCKED);
-    }
-    if (usuario.bloqueadoHasta) {
-      usuario.bloqueadoHasta = null;
-      usuario.intentosFallidos = 0;
-    }
-    if (!(await verificarContrasena(datos.contrasena, usuario.hashContrasena))) {
-      usuario.intentosFallidos += 1;
-      const bloqueado = usuario.intentosFallidos >= 3;
-      if (bloqueado) {
-        usuario.bloqueadoHasta = new Date(Date.now() + 15 * 60_000);
-        usuario.intentosFallidos = 0;
+    const resultado = await this.usuarios.manager.transaction(async (gestor) => {
+      const usuarios = gestor.getRepository(Usuario);
+      const registros = gestor.getRepository(RegistroAcceso);
+      // Resolver el identificador sin bloquear un barrido por usuario/correo.
+      // La lectura por clave primaria adquiere el bloqueo antes de leer el contador.
+      const referencia = await usuarios.createQueryBuilder('usuario')
+        .select('usuario.id')
+        .where('LOWER(usuario.nombreUsuario) = LOWER(:valor)', { valor: datos.usuario })
+        .orWhere('LOWER(usuario.correo) = LOWER(:valor)', { valor: datos.usuario })
+        .getOne();
+      const usuario = referencia ? await usuarios.findOne({
+        where: { id: referencia.id },
+        lock: { mode: 'pessimistic_write' },
+        loadEagerRelations: false,
+      }) : null;
+      if (!usuario || !usuario.activo || usuario.fechaBaja) {
+        await this.registrar(usuario?.id ?? null, datos.usuario, 'inicio_fallido', contexto, registros);
+        return { error: new UnauthorizedException('Usuario o contraseña incorrectos.') };
       }
-      await this.usuarios.save(usuario);
-      await this.registrar(usuario.id, datos.usuario, bloqueado ? 'bloqueo' : 'inicio_fallido', contexto);
-      if (bloqueado) throw new HttpException('Cuenta bloqueada durante 15 minutos por tres intentos fallidos.', HttpStatus.LOCKED);
-      throw new UnauthorizedException(`Usuario o contraseña incorrectos. Quedan ${3 - usuario.intentosFallidos} intentos.`);
-    }
-    usuario.intentosFallidos = 0;
-    usuario.bloqueadoHasta = null;
-    usuario.ultimoAcceso = ahora;
-    await this.usuarios.save(usuario);
-    const token = generarToken();
-    await this.sesiones.save(this.sesiones.create({
-      usuarioId: usuario.id,
-      hashToken: hashToken(token),
-      fechaExpiracion: new Date(Date.now() + (datos.recordar ? 30 : 1) * 24 * 60 * 60_000),
-      fechaRevocacion: null,
-      direccionIp: contexto.ip,
-      navegador: contexto.navegador,
-    }));
-    await this.registrar(usuario.id, datos.usuario, 'inicio_exitoso', contexto);
-    return { token, usuario: this.presentarUsuario(usuario) };
+      // Se toma la hora después de esperar el bloqueo de la fila.
+      const ahora = new Date();
+      if (usuario.bloqueadoHasta && usuario.bloqueadoHasta > ahora) {
+        await this.registrar(usuario.id, datos.usuario, 'inicio_fallido', contexto, registros);
+        return { error: new HttpException(`Cuenta bloqueada temporalmente hasta ${usuario.bloqueadoHasta.toISOString()}.`, HttpStatus.LOCKED) };
+      }
+      const intentosPrevios = usuario.bloqueadoHasta ? 0 : usuario.intentosFallidos;
+      if (!(await verificarContrasena(datos.contrasena, usuario.hashContrasena))) {
+        const intentos = intentosPrevios + 1;
+        const bloqueado = intentos >= 3;
+        await usuarios.update(usuario.id, {
+          intentosFallidos: bloqueado ? 0 : intentos,
+          bloqueadoHasta: bloqueado ? new Date(Date.now() + 15 * 60_000) : null,
+        });
+        await this.registrar(usuario.id, datos.usuario, bloqueado ? 'bloqueo' : 'inicio_fallido', contexto, registros);
+        return { error: bloqueado
+          ? new HttpException('Cuenta bloqueada durante 15 minutos por tres intentos fallidos.', HttpStatus.LOCKED)
+          : new UnauthorizedException(`Usuario o contraseña incorrectos. Quedan ${3 - intentos} intentos.`) };
+      }
+      await usuarios.update(usuario.id, { intentosFallidos: 0, bloqueadoHasta: null, ultimoAcceso: ahora });
+      const token = generarToken();
+      const sesiones = gestor.getRepository(SesionUsuario);
+      await sesiones.save(sesiones.create({
+        usuarioId: usuario.id,
+        hashToken: hashToken(token),
+        fechaExpiracion: new Date(Date.now() + (datos.recordar ? 30 : 1) * 24 * 60 * 60_000),
+        fechaRevocacion: null,
+        direccionIp: contexto.ip,
+        navegador: contexto.navegador,
+      }));
+      await this.registrar(usuario.id, datos.usuario, 'inicio_exitoso', contexto, registros);
+      const usuarioConRoles = await usuarios.findOneByOrFail({ id: usuario.id });
+      return { token, usuario: this.presentarUsuario(usuarioConRoles) };
+    });
+    // Responder 401/423 después del commit: lanzar dentro revertiría el contador y la bitácora.
+    if ('error' in resultado) throw resultado.error;
+    return resultado;
   }
 
   async autenticarToken(token: string) {
@@ -255,9 +271,13 @@ export class AutenticacionService {
 
   private async validarCaptcha(id: string, respuesta: string) {
     const captcha = await this.captchas.findOneBy({ id });
-    if (!captcha || captcha.fechaUso || captcha.fechaExpiracion <= new Date()) throw new BadRequestException('El CAPTCHA venció. Solicita uno nuevo.');
-    captcha.fechaUso = new Date();
-    await this.captchas.save(captcha);
+    const ahora = new Date();
+    if (!captcha || captcha.fechaUso || captcha.fechaExpiracion <= ahora) throw new BadRequestException('El CAPTCHA venció. Solicita uno nuevo.');
+    const consumo = await this.captchas.update(
+      { id, fechaUso: IsNull(), fechaExpiracion: MoreThan(ahora) },
+      { fechaUso: ahora },
+    );
+    if (consumo.affected !== 1) throw new BadRequestException('El CAPTCHA venció. Solicita uno nuevo.');
     if (captcha.hashRespuesta !== hashToken(`${id}:${respuesta.trim()}`)) throw new BadRequestException('La respuesta del CAPTCHA es incorrecta.');
   }
 
@@ -270,7 +290,7 @@ export class AutenticacionService {
       .getOne();
   }
 
-  private async registrar(usuarioId: string | null, intentado: string | null, evento: RegistroAcceso['evento'], contexto: Contexto) {
-    await this.registros.save(this.registros.create({ usuarioId, usuarioIntentado: intentado, evento, direccionIp: contexto.ip, navegador: contexto.navegador }));
+  private async registrar(usuarioId: string | null, intentado: string | null, evento: RegistroAcceso['evento'], contexto: Contexto, registros = this.registros) {
+    await registros.save(registros.create({ usuarioId, usuarioIntentado: intentado, evento, direccionIp: contexto.ip, navegador: contexto.navegador, fechaEvento: new Date() }));
   }
 }

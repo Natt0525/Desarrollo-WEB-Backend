@@ -1,5 +1,6 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   JoinTable,
@@ -92,4 +93,5 @@ export class RegistroAcceso {
   evento: 'inicio_exitoso' | 'inicio_fallido' | 'cierre_sesion' | 'bloqueo' | 'recuperacion_solicitada' | 'recuperacion_completada';
   @Column({ name: 'direccion_ip', length: 45 }) direccionIp: string;
   @Column({ type: 'varchar', length: 512, nullable: true }) navegador: string | null;
+  @CreateDateColumn({ name: 'fecha_evento', type: 'datetime', precision: 3 }) fechaEvento: Date;
 }

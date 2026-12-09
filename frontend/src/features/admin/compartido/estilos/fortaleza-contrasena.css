@@ -1,0 +1,25 @@
+.new-password-field > .password-strength {
+  --strength-color: #566170;
+  display: block;
+  margin: 10px 0 0;
+  font: 500 13px/1.45 var(--display);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.password-strength[data-strength="debil"] { --strength-color: #a32923; }
+.password-strength[data-strength="intermedia"] { --strength-color: #805200; }
+.password-strength[data-strength="fuerte"] { --strength-color: #17623e; }
+.password-strength-status { color: #566170; }
+.password-strength-status strong { color: var(--strength-color); font-weight: 750; }
+.password-strength-bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+.password-strength-bars > span { height: 5px; border-radius: 3px; background: #d5dae2; }
+.password-strength-bars > .is-filled { background: var(--strength-color); }
+.new-password-field > .password-strength-help {
+  display: block;
+  margin: 7px 0 0;
+  color: #566170;
+  font: 400 12px/1.5 var(--display);
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}

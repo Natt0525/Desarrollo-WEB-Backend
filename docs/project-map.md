@@ -228,6 +228,7 @@ Ruta: `frontend/src/features/admin/compartido/`
 | Archivo | Cuándo modificarlo |
 | --- | --- |
 | `NavegacionAdmin.tsx` | Añadir, quitar o renombrar opciones del menú administrativo. |
+| `CampoContrasenaNueva.tsx` y `fortalezaContrasena.ts` | Campo de contraseña nueva e indicador accesible compartidos por Acceso y Usuarios; criterios alineados con el backend. |
 | `tipos.ts` | Añadir el identificador TypeScript de un módulo o cambiar tipos comunes. |
 | `api.ts` | Cambiar la URL base o el manejo común de errores HTTP. |
 | `estadoTemporal.ts` | Cambiar el estado durante la sesión de los módulos todavía no conectados. |
@@ -264,7 +265,7 @@ Ruta: `frontend/src/features/admin/compartido/`
 | Añadir una especialidad técnica | `tecnicos/modelo.ts`. |
 | Cambiar cómo se calcula la ganancia | `ganancias/GananciasPanel.tsx`. |
 | Permitir otro origen de celulares en Ganancias | La selección y validación de `ganancias/GananciasPanel.tsx`; actualmente la fuente autorizada es Clientes. |
-| Cambiar los cinco módulos del menú móvil | `admin/compartido/NavegacionAdmin.tsx` y las columnas móviles de `admin/compartido/estilos/panel-admin.css` y `registros.css`. |
+| Cambiar los ocho módulos del menú móvil | `admin/compartido/permisosModulos.ts`, `NavegacionAdmin.tsx` y la regla móvil compartida de `estilos/panel-admin.css`. |
 | Conectar otro módulo al backend | Crear su adaptador de API y sustituir `useEstadoTemporal` y `datos*.ts`. |
 | Añadir fotografías a Clientes | Ampliar `clientes/modelo.ts`, el formulario de `ClientesPanel.tsx` y definir almacenamiento en backend antes de persistir archivos. |
 | Cambiar una imagen pública | Reemplazar o añadir el recurso en `frontend/src/assets/` y actualizar el archivo de datos que lo importa. |

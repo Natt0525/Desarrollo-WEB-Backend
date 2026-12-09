@@ -1,13 +1,22 @@
 # Plan de implementación
 
+## Prioridad añadida por la auditoría académica
+
+H-01 (navegación móvil compartida) y H-04 (indicador visible de fortaleza) están implementados y verificados en navegador con API simulada. Evidencia y alcance en `progress.md` y `../pruebas/auditoria-ui/resultado.json`. La revisión general en teléfono físico y con datos reales continúa pendiente.
+
+H-02 está completado: contador protegido por transacción y bloqueo de fila, CAPTCHA de consumo atómico y 11 pruebas HTTP de integración aprobadas sobre MariaDB. La bitácora ya mapea `fechaEvento`. H-03 también está protegido dentro de NestJS con límites diferenciados por IP y cuenta; el límite distribuido del ingress queda ligado al despliegue con varias réplicas.
+
+Antes del despliegue falta H-05 (consulta administrativa de bitácora) de `auditoria-requisitos-academicos-2026-12-08.md`.
+
 Este documento organiza las etapas confirmadas para construir, integrar y entregar la aplicación.
 
 ## Orden para retomar
 
-1. Resolver los hallazgos altos A-01, A-02 y A-03 de `auditoria-seguridad-2026-12-08.md`.
-2. Preparar Docker para frontend, backend y sus dependencias de ejecución.
-3. Preparar una implementación de Kubernetes para la etapa 4.
-4. Validar el despliegue y documentar las direcciones definitivas.
+1. Resolver H-05: consulta administrativa paginada de los registros de acceso, con fecha y hora.
+2. Completar A-01 y A-02 de `auditoria-seguridad-2026-12-08.md`; A-03 ya tiene protección en NestJS y se completará en el ingress si existen varias réplicas.
+3. Preparar Docker para frontend, backend y sus dependencias de ejecución.
+4. Preparar una implementación de Kubernetes para la etapa 4, con límite distribuido en ingress o almacenamiento compartido.
+5. Validar el despliegue y documentar su dirección definitiva. La dirección del código ya está registrada.
 
 El módulo de Órdenes de reparación y su prueba integral contra `bdtecnico2` están completados. Antes de preparar el despliegue se deben resolver los hallazgos altos de la auditoría.
 
@@ -60,9 +69,9 @@ Estado: implementación funcional completada; endurecimiento previo a producció
 
 ## Etapa 4: entrega y despliegue
 
-Estado: pendiente.
+Estado: en curso; código publicado y despliegue pendiente.
 
 - Ejecutar pruebas integrales con frontend, API y base de datos. Completado para el módulo de Órdenes; evidencia en `pruebas/`.
 - Preparar Docker y una implementación de Kubernetes.
-- Crear el repositorio Git cuando se autorice y publicar la aplicación.
-- Registrar en la documentación las direcciones definitivas de código y despliegue.
+- Repositorio GitHub publicado: `https://github.com/Natt0525/Desarrollo-WEB-Backend`.
+- Publicar la aplicación y registrar su dirección definitiva; todavía no existe una URL de despliegue confirmada.

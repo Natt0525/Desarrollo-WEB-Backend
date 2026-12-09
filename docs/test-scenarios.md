@@ -1,5 +1,38 @@
 # Escenarios de prueba
 
+## Límites de frecuencia de autenticación — H-03
+
+`npm.cmd run test` incluye cinco pruebas HTTP del limitador. Los límites confirmados son:
+
+| Ruta | Por IP | Por cuenta o token |
+| --- | ---: | ---: |
+| `GET /autenticacion/captcha` | 30 cada 5 min | No aplica |
+| `POST /autenticacion/login` | 15 cada 15 min | 10 cada 15 min |
+| `POST /autenticacion/recuperacion` | 5 cada 15 min | 3 cada 15 min |
+| `POST /autenticacion/restablecer` | 10 cada 15 min | 5 cada 15 min |
+| `POST /autenticacion/configurar-propietario` | 5 cada hora | 3 cada hora |
+
+Las pruebas usan IP reenviadas únicamente después de configurar un proxy de confianza. Comprueban 429, mensaje en español, `Retry-After-*`, normalización de cuenta y que rutas como `/autenticacion/estado` no hereden el límite. En producción directa se debe conservar `TRUST_PROXY_HOPS=0`; detrás de un proxy propio se configura el número exacto de saltos.
+
+## Integración automatizada de autenticación — H-02
+
+Desde `backend/`, ejecutar `npm.cmd run test:auth:integration`. El servidor MySQL/MariaDB debe estar iniciado; no es necesario iniciar la API por separado. La prueba carga las variables de conexión del entorno o `.env`, crea su propia aplicación NestJS y verifica `GET /health/database`.
+
+La cuenta de base de datos de pruebas necesita permisos para crear y eliminar una base y crear un trigger de prueba. Cada ejecución crea exclusivamente `zion_auth_test_<16 caracteres hexadecimales>`, aplica las migraciones SQL 001 y 004 allí y la elimina al finalizar. Se retira y comprueba el `USE bdtecnico2` histórico antes de ejecutar esas migraciones; no se aplica el esquema inicial sobre la base de desarrollo. `synchronize` permanece deshabilitado y el servicio de correo se sustituye para evitar envíos.
+
+Los 11 casos verifican:
+
+- dos respuestas 401 con contador persistido y una tercera 423 con bloqueo de 15 minutos;
+- denegación hasta un milisegundo antes del vencimiento, sin prórroga, y acceso permitido exactamente al vencer;
+- reinicio del contador por acceso correcto o por vencimiento del bloqueo;
+- tres y seis solicitudes concurrentes con CAPTCHA distintos, usando nombre y correo para la misma cuenta;
+- consumo único del CAPTCHA bajo concurrencia y rechazo de desafíos incorrectos, vencidos o usados;
+- bitácora de fallo, bloqueo, ingreso y salida con usuario, IP, navegador, fecha y hora; revocación efectiva tras logout;
+- usuarios inexistentes/inactivos sin sesión nueva;
+- reversión de contador y sesión si falla la inserción de bitácora, manteniendo consumido el CAPTCHA.
+
+Resultado del 8 de diciembre de 2026: 11 casos aprobados en MariaDB 10.4.32, además de las 55 pruebas habituales (`npm.cmd run test`). La ejecución final limpió su base y se comprobó que no quedan bases temporales. El motor MySQL sigue pendiente de validación si se requiere específicamente en la entrega.
+
 ## Resultado ejecutado - Órdenes de reparación
 
 - El 8 de diciembre de 2026 se completó el recorrido integral en la orden `OR-00002` con el cliente `CL-006` y el técnico `TEC004`.

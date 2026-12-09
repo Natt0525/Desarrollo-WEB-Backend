@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavegacionAdmin } from '../../compartido/NavegacionAdmin'
 import { obtenerUsuarioSesion } from '../../compartido/api'
+import { CampoContrasenaNueva } from '../../compartido/CampoContrasenaNueva'
+import { validarContrasena } from '../../compartido/fortalezaContrasena'
 import type { ModuloAdmin } from '../../compartido/tipos'
 import '../../compartido/estilos/registros.css'
 import './usuarios.css'
@@ -70,7 +72,8 @@ export default function UsuariosPanel({ alCambiarModulo, alSalir }: Propiedades)
     const nuevosErrores: Errores = {}
     if (!/^[a-zA-Z0-9._-]{3,80}$/.test(nombreUsuario)) nuevosErrores.nombreUsuario = 'Usa de 3 a 80 letras, números, puntos, guiones o guion bajo.'
     if (correo && !/^\S+@\S+\.\S+$/.test(correo)) nuevosErrores.correo = 'Escribe un correo válido.'
-    if (contrasena.length < 10 || !/[a-z]/.test(contrasena) || !/[A-Z]/.test(contrasena) || !/\d/.test(contrasena)) nuevosErrores.contrasena = 'Usa al menos 10 caracteres con mayúscula, minúscula y número.'
+    const errorContrasena = validarContrasena(contrasena)
+    if (errorContrasena) nuevosErrores.contrasena = errorContrasena
     if (!rolesUsuario.some((item) => item.id === rol)) nuevosErrores.rol = 'Selecciona un rol válido.'
     if (Object.keys(nuevosErrores).length) {
       setErrores(nuevosErrores)
@@ -149,7 +152,7 @@ export default function UsuariosPanel({ alCambiarModulo, alSalir }: Propiedades)
             {errorOperacion && <p className="client-form-alert" role="alert">{errorOperacion}</p>}
             <label><span>Nombre de usuario *</span><input ref={primerCampoRef} name="nombreUsuario" autoComplete="off" aria-invalid={Boolean(errores.nombreUsuario)} aria-describedby={errores.nombreUsuario ? 'user-name-error' : undefined} />{errores.nombreUsuario && <small id="user-name-error">{errores.nombreUsuario}</small>}</label>
             <label><span>Correo para recuperación</span><input name="correo" type="email" autoComplete="email" aria-invalid={Boolean(errores.correo)} aria-describedby={errores.correo ? 'user-email-error' : 'user-email-help'} />{errores.correo ? <small id="user-email-error">{errores.correo}</small> : <p className="client-field-help" id="user-email-help">Necesario para recuperar la cuenta mediante Gmail.</p>}</label>
-            <label><span>Contraseña temporal *</span><input name="contrasena" type="password" autoComplete="new-password" aria-invalid={Boolean(errores.contrasena)} aria-describedby={errores.contrasena ? 'user-password-error' : 'user-password-help'} />{errores.contrasena ? <small id="user-password-error">{errores.contrasena}</small> : <p className="client-field-help" id="user-password-help">Mínimo 10 caracteres con mayúscula, minúscula y número.</p>}</label>
+            <CampoContrasenaNueva nombre="contrasena" etiqueta="Contraseña temporal *" error={errores.contrasena} />
             <label><span>Rol *</span><select name="rol" defaultValue="editor" aria-invalid={Boolean(errores.rol)}>{rolesUsuario.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre} — {rol.descripcion}</option>)}</select>{errores.rol && <small>{errores.rol}</small>}</label>
             <aside className="user-security-note"><b>Importante</b><p>Propietario tiene control total. Para el trabajo diario, usa Editor o Redactor.</p></aside>
             <div className="client-form-actions"><button type="button" onClick={cerrarFormulario}>Cancelar</button><button type="submit" disabled={guardando}>{guardando ? 'Creando...' : 'Crear usuario'}</button></div>

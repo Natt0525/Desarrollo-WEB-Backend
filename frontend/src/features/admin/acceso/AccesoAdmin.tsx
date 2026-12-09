@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { UsuarioSesion } from '../compartido/api'
+import { CampoContrasenaNueva } from '../compartido/CampoContrasenaNueva'
 import { configurarPropietario, consultarEstado, ingresar, restablecer, solicitarCaptcha, solicitarRecuperacion, type Captcha } from './apiAutenticacion'
 
 const ExploradorCelular = lazy(() => import('../../shared/phone-explorer/PhoneExplorer'))
@@ -115,11 +116,12 @@ export default function AccesoAdmin({ abierto, alCerrar, alIngresar }: Propiedad
         <button className="login-submit" type="submit" disabled={procesando || !captcha}><span>{procesando ? 'Verificando…' : 'Ingresar al panel'}</span><b>→</b></button>
       </form>}
       {vista === 'configuracion' && <form className="login-form" onSubmit={enviarConfiguracion}>
-        <label><span>Nombre de usuario</span><input ref={usuarioRef} name="usuario" type="text" minLength={3} required /></label><label><span>Correo</span><input name="correo" type="email" autoComplete="email" required /></label><label><span>Contraseña intermedia o fuerte</span><input name="clave" type="password" minLength={10} autoComplete="new-password" required /></label>
+        <label><span>Nombre de usuario</span><input ref={usuarioRef} name="usuario" type="text" minLength={3} required /></label><label><span>Correo</span><input name="correo" type="email" autoComplete="email" required /></label>
+        <CampoContrasenaNueva nombre="clave" etiqueta="Contraseña intermedia o fuerte" />
         <button className="login-submit" type="submit" disabled={procesando}><span>{procesando ? 'Creando…' : 'Crear cuenta propietaria'}</span><b>→</b></button>
       </form>}
       {vista === 'recuperacion' && <form className="login-form" onSubmit={enviarRecuperacion}>
-        {!recuperacionSolicitada ? <label><span>Correo o usuario</span><input ref={usuarioRef} name="usuario" type="text" autoComplete="username" required /><small className="recovery-help">La cuenta debe tener un correo registrado.</small></label> : <><label><span>Código de recuperación</span><input name="codigo" type="text" defaultValue={codigo} autoComplete="one-time-code" spellCheck={false} required /><small className="recovery-help">Revisa también la carpeta de correo no deseado. El código vence en 15 minutos.</small></label><label><span>Contraseña nueva</span><input name="clave" type="password" minLength={10} autoComplete="new-password" required /></label></>}
+        {!recuperacionSolicitada ? <label><span>Correo o usuario</span><input ref={usuarioRef} name="usuario" type="text" autoComplete="username" required /><small className="recovery-help">La cuenta debe tener un correo registrado.</small></label> : <><label><span>Código de recuperación</span><input name="codigo" type="text" defaultValue={codigo} autoComplete="one-time-code" spellCheck={false} required /><small className="recovery-help">Revisa también la carpeta de correo no deseado. El código vence en 15 minutos.</small></label><CampoContrasenaNueva nombre="clave" etiqueta="Contraseña nueva" /></>}
         <button className="login-submit" type="submit" disabled={procesando}><span>{procesando ? 'Procesando…' : recuperacionSolicitada ? 'Guardar contraseña' : 'Enviar código al correo'}</span><b>→</b></button><button className="forgot recovery-back" type="button" onClick={() => { setVista('login'); setCodigo(''); setRecuperacionSolicitada(false); setError('') }}>Volver al ingreso</button>
       </form>}
       {(error || mensaje) && <p className={`login-message ${error ? 'is-error' : ''}`} role={error ? 'alert' : 'status'}>{error || mensaje}</p>}

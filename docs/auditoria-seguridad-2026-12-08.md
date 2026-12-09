@@ -32,9 +32,13 @@ Recomendación: usar una variable explícita `ALLOW_LOCAL_RECOVERY_CODE=false`, 
 
 ### A-03 — Alta — Endpoints sensibles sin limitación de frecuencia
 
+Estado posterior: corregido en la capa NestJS; pendiente complementar el ingress si se despliegan varias réplicas.
+
 No existe throttling en login, configuración inicial, solicitud de recuperación ni restablecimiento. El CAPTCHA de suma reduce de forma limitada la automatización, pero no sustituye límites por IP/cuenta y los demás endpoints permanecen expuestos a abuso.
 
 Recomendación: añadir límites diferenciados y observabilidad, por ejemplo por IP y nombre de cuenta, con límites más estrictos para recuperación y bootstrap. Aplicar el límite en el proxy y en NestJS.
+
+Seguimiento: CAPTCHA, login, configuración inicial, recuperación y restablecimiento tienen límites por IP y por cuenta/token, respuestas 429 y encabezados de reintento. La confianza en proxies está desactivada por defecto y requiere `TRUST_PROXY_HOPS`. La implementación usa el almacenamiento en memoria oficial; Docker/Kubernetes deberá aplicar el límite compartido en ingress o configurar un almacén común si se ejecuta más de una réplica.
 
 ### A-04 — Media — Token Bearer accesible desde JavaScript
 

@@ -8,6 +8,8 @@ import { RUTA_FOTOS_PUBLICAS } from './archivos/almacenamiento-imagenes.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const saltosProxy = Number(process.env.TRUST_PROXY_HOPS ?? 0);
+  if (saltosProxy > 0) app.set('trust proxy', saltosProxy);
   app.useStaticAssets(RUTA_FOTOS_PUBLICAS, { prefix: '/archivos/' });
   const origenesConfigurados = process.env.FRONTEND_ORIGIN
     ?.split(',')

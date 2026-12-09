@@ -26,6 +26,14 @@ function readBoolean(value: unknown, name: string, fallback: boolean) {
   return resolved;
 }
 
+function readNonNegativeInteger(value: unknown, name: string, fallback: number) {
+  const resolved = value === undefined || value === '' ? fallback : Number(value);
+  if (!Number.isInteger(resolved) || resolved < 0 || resolved > 10) {
+    throw new Error(`${name} must be an integer between 0 and 10.`);
+  }
+  return resolved;
+}
+
 export function validateEnvironment(
   configuration: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -45,6 +53,7 @@ export function validateEnvironment(
     'DB_LOGGING',
     'false',
   );
+  validated.TRUST_PROXY_HOPS = readNonNegativeInteger(validated.TRUST_PROXY_HOPS, 'TRUST_PROXY_HOPS', 0);
   validated.MAIL_ENABLED = readBoolean(validated.MAIL_ENABLED, 'MAIL_ENABLED', false);
   validated.MAIL_HOST = readString(validated.MAIL_HOST, 'MAIL_HOST', 'smtp.gmail.com');
   validated.MAIL_PORT = readPort(validated.MAIL_PORT, 'MAIL_PORT', 465);
