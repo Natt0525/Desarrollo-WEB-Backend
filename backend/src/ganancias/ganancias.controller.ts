@@ -5,21 +5,23 @@ import { actualizarCapitalSchema, consultarGananciasSchema, crearGananciaSchema,
 import { GananciasService } from './ganancias.service.js';
 
 @Controller('ganancias')
-@Permisos('reportes.ver')
 export class GananciasController {
   constructor(private readonly ganancias: GananciasService) {}
 
   @Get()
+  @Permisos('reportes.ver')
   listar(@Query({ schema: consultarGananciasSchema }) consulta: ConsultarGananciasDto) {
     return this.ganancias.listar(consulta);
   }
 
   @Post()
+  @Permisos('ordenes.gestionar')
   crear(@Body({ schema: crearGananciaSchema }) datos: CrearGananciaDto) {
     return this.ganancias.crear(datos);
   }
 
   @Patch(':id/capital')
+  @Permisos('ordenes.gestionar')
   actualizarCapital(
     @Param('id', { schema: idTrabajoSchema }) id: string,
     @Body({ schema: actualizarCapitalSchema }) datos: ActualizarCapitalDto,

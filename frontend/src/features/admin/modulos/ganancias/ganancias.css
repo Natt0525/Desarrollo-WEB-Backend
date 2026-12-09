@@ -267,3 +267,7 @@
   .earnings-sheet > header { align-items: flex-start; }
   .earning-form-grid { grid-template-columns: 1fr; gap: 16px; }
 }
+.earnings-readonly .sales-top-actions > button:not(.exit-dashboard),
+.earnings-readonly .earning-correct-button {
+  display: none;
+}

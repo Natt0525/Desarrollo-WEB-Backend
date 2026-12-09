@@ -1,0 +1,19 @@
+{
+  "ejecutadoEn": "2026-12-08T17:24:58.907Z",
+  "marcaPrueba": "PRUEBA-0690943",
+  "usuario": "prueba_ordenes_50575948",
+  "clienteCodigo": "CL-006",
+  "tecnicoCodigo": "TEC004",
+  "ordenCodigo": "OR-00002",
+  "estadoFinal": "entregado",
+  "trabajos": 2,
+  "presupuestos": 2,
+  "pagos": 2,
+  "fotografias": 3,
+  "pagado": 550,
+  "saldo": 50,
+  "privacidadFoto": {
+    "sinSesion": 401,
+    "conSesion": 200
+  }
+}

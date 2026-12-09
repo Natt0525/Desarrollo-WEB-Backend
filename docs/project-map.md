@@ -8,6 +8,7 @@
 - Pantalla: `frontend/src/features/admin/acceso/AccesoAdmin.tsx`
 - Cliente: `frontend/src/features/admin/acceso/apiAutenticacion.ts`
 - Sesión compartida: `frontend/src/features/admin/compartido/api.ts`
+- Auditoría: `docs/auditoria-seguridad-2026-12-08.md`
 
 Este documento indica dónde está cada parte del sistema, cómo se relacionan los módulos y qué archivos deben modificarse para cada tipo de cambio.
 
@@ -166,6 +167,15 @@ Ruta: `frontend/src/features/admin/modulos/tecnicos/`
 | Cambiar especialidades o estructura | `modelo.ts` |
 | Cambiar técnicos iniciales | `datosTecnicos.ts` |
 | Cambiar estilos compartidos con Clientes | `../../compartido/estilos/registros.css` |
+
+### Órdenes
+
+Ruta frontend: `frontend/src/features/admin/modulos/ordenes/`. Ruta backend: `backend/src/ordenes/`.
+
+- Gestiona recepción, búsqueda y seguimiento mediante el permiso `ordenes.gestionar`.
+- Usa las entidades compartidas de órdenes, trabajos y pagos que también alimentan Ganancias y Reportes.
+- Conserva presupuestos por versión y respuestas del cliente; las fotografías privadas se sirven desde endpoints autenticados.
+- No usa `estadoTemporal.ts` ni acceso directo a la base de datos desde el frontend.
 
 ### Ganancias
 

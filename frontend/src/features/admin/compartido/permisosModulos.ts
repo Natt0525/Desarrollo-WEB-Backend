@@ -11,6 +11,8 @@ export const modulosAdmin: Array<{ id: ModuloAdmin; icono: string; texto: string
   { id: 'usuarios', icono: 'U', texto: 'Usuarios', permiso: 'administracion.gestionar' },
 ]
 
+modulosAdmin.splice(3, 0, { id: 'ordenes', icono: 'OT', texto: 'Órdenes', permiso: 'ordenes.gestionar' })
+
 export function obtenerModulosPermitidos() {
   const permisos = obtenerUsuarioSesion()?.permisos ?? []
   return modulosAdmin.filter((modulo) => permisos.includes(modulo.permiso)).map((modulo) => modulo.id)

@@ -1,5 +1,34 @@
 # Escenarios de prueba
 
+## Resultado ejecutado - Órdenes de reparación
+
+- El 8 de diciembre de 2026 se completó el recorrido integral en la orden `OR-00002` con el cliente `CL-006` y el técnico `TEC004`.
+- Se verificaron dos trabajos, dos versiones de presupuesto, dos pagos, tres fotografías privadas y el estado final Entregado.
+- El total aprobado fue Bs 600, con Bs 550 pagados y Bs 50 de saldo.
+- La privacidad de fotografías respondió `401` sin sesión y `200` con sesión.
+- Las capturas `01` a `10` y `resultado-integracion.json` están guardados en `pruebas/`.
+
+## Órdenes de reparación
+
+1. Consultar `GET /ordenes` sin sesión y confirmar `401`; repetir con una cuenta sin `ordenes.gestionar` y confirmar `403`.
+2. Como propietaria, registrar una recepción para un cliente activo con falla, accesorios, ubicación, fecha y fotos válidas; confirmar que obtiene un código `OR-` y que la foto no es pública bajo `/archivos`.
+3. Registrar un equipo que no enciende y confirmar que permite dejar IMEI y verificación técnica pendientes.
+4. Añadir dos trabajos, asignarlos a técnicos activos y avanzar sus estados de pendiente a en progreso y completado.
+5. Crear un presupuesto con ambos trabajos, registrar una solicitud de cambio y crear una segunda versión; confirmar que la primera permanece sin modificaciones.
+6. Aprobar la segunda versión y comprobar que los precios aprobados se reflejan en los trabajos y la orden cambia a Aprobado.
+7. Registrar un anticipo y un pago, recargar la ficha y comprobar pagado y saldo. Registrar un reembolso y confirmar que disminuye el total pagado.
+8. Actualizar diagnóstico, ubicación, siguiente paso y fecha prometida; avanzar a Listo y después Entregado, verificando que se guarde la fecha de cierre.
+9. Adjuntar fotos de diagnóstico y entrega, cerrar sesión e intentar abrir su URL; confirmar que el endpoint exige autenticación.
+10. Revisar el módulo en escritorio y móvil, navegar sus formularios con teclado y confirmar que Escape cierra la ficha o la recepción.
+
+## Permisos de Ganancias
+
+1. Consultar `GET /ganancias` sin sesión y confirmar una respuesta `401`.
+2. Iniciar sesión con una cuenta que tenga `reportes.ver` pero no `ordenes.gestionar` y confirmar que puede consultar la planilla.
+3. Con esa misma cuenta, intentar `POST /ganancias` y `PATCH /ganancias/:id/capital` y confirmar respuestas `403`.
+4. Abrir Ganancias con esa cuenta y comprobar que no aparecen las acciones Registrar trabajo ni Corregir capital.
+5. Iniciar sesión como propietaria y confirmar que puede consultar, registrar y corregir capital.
+
 ## Usuarios y roles operativos
 
 1. Iniciar sesión como propietaria y abrir Usuarios desde la navegación.

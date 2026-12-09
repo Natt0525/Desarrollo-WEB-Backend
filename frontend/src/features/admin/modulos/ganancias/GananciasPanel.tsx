@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { tienePermisoSesion } from '../../compartido/api'
 import { NavegacionAdmin } from '../../compartido/NavegacionAdmin'
 import type { ModuloAdmin } from '../../compartido/tipos'
 import '../../compartido/estilos/registros.css'
@@ -31,6 +32,7 @@ function nombreMes(mes: string) {
 }
 
 export default function GananciasPanel({ alCambiarModulo, alSalir }: Propiedades) {
+  const puedeGestionar = tienePermisoSesion('ordenes.gestionar')
   const [trabajos, setTrabajos] = useState<TrabajoDiario[]>([])
   const [tecnicos, setTecnicos] = useState<Tecnico[]>([])
   const [clientes, setClientes] = useState<Cliente[]>([])
@@ -51,7 +53,10 @@ export default function GananciasPanel({ alCambiarModulo, alSalir }: Propiedades
 
   useEffect(() => {
     let vigente = true
-    Promise.all([listarGanancias(), listarTecnicos(), listarClientes()])
+    const carga = puedeGestionar
+      ? Promise.all([listarGanancias(), listarTecnicos(), listarClientes()])
+      : listarGanancias().then((registros) => [registros, [], []] as [TrabajoDiario[], Tecnico[], Cliente[]])
+    carga
       .then(([registros, listaTecnicos, listaClientes]) => {
         if (!vigente) return
         setTrabajos(registros); setTecnicos(listaTecnicos); setClientes(listaClientes)
@@ -63,7 +68,7 @@ export default function GananciasPanel({ alCambiarModulo, alSalir }: Propiedades
       .catch((motivo) => { if (vigente) setErrorCarga(motivo instanceof Error ? motivo.message : 'No se pudieron cargar las ganancias.') })
       .finally(() => { if (vigente) setCargando(false) })
     return () => { vigente = false }
-  }, [])
+  }, [puedeGestionar])
 
   const trabajosDelMes = useMemo(() => trabajos.filter((item) => item.fecha.startsWith(mes)), [mes, trabajos])
   const dias = useMemo(() => [...new Set(trabajosDelMes.map((item) => item.fecha))].sort().reverse(), [trabajosDelMes])
@@ -87,6 +92,7 @@ export default function GananciasPanel({ alCambiarModulo, alSalir }: Propiedades
   }, [formularioAbierto])
 
   function abrirNuevo() {
+    if (!puedeGestionar) return
     setErrores({}); setErrorOperacion(''); setCobradoBorrador(''); setCapitalBorrador(''); setFormularioAbierto(true)
   }
   function cerrarFormulario() { setFormularioAbierto(false); setErrores({}); setErrorOperacion('') }
@@ -97,6 +103,7 @@ export default function GananciasPanel({ alCambiarModulo, alSalir }: Propiedades
 
   async function guardar(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (!puedeGestionar) return
     const formulario = new FormData(evento.currentTarget)
     const fecha = String(formulario.get('fecha') ?? '')
     const tecnicoCodigo = String(formulario.get('tecnico') ?? '')
@@ -128,10 +135,13 @@ export default function GananciasPanel({ alCambiarModulo, alSalir }: Propiedades
     finally { setGuardando(false) }
   }
 
-  function abrirCorreccion(item: TrabajoDiario) { setEditandoCapital(item); setCapitalEdicion(String(item.capital)); setErrorOperacion('') }
+  function abrirCorreccion(item: TrabajoDiario) {
+    if (!puedeGestionar) return
+    setEditandoCapital(item); setCapitalEdicion(String(item.capital)); setErrorOperacion('')
+  }
   async function guardarCapital(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    if (!editandoCapital) return
+    if (!puedeGestionar || !editandoCapital) return
     const capital = Number(capitalEdicion)
     if (capitalEdicion === '' || !Number.isFinite(capital) || capital < 0) { setErrorOperacion('Ingresa un capital válido.'); return }
     setGuardando(true); setErrorOperacion('')
@@ -145,7 +155,7 @@ export default function GananciasPanel({ alCambiarModulo, alSalir }: Propiedades
   }
 
   if (cargando || errorCarga) return (
-    <main className="sales-shell clients-shell earnings-shell">
+    <main className={`sales-shell clients-shell earnings-shell${puedeGestionar ? '' : ' earnings-readonly'}`}>
       <NavegacionAdmin activo="ganancias" alCambiar={alCambiarModulo} alSalir={alSalir} iconosSvg />
       <section className="sales-workspace clients-workspace">
         <header className="sales-topbar clients-topbar"><div><h1>Ganancias</h1><span>Trabajos, pagos y comisiones persistentes</span></div><button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button></header>
@@ -155,7 +165,7 @@ export default function GananciasPanel({ alCambiarModulo, alSalir }: Propiedades
   )
 
   return (
-    <main className="sales-shell clients-shell earnings-shell">
+    <main className={`sales-shell clients-shell earnings-shell${puedeGestionar ? '' : ' earnings-readonly'}`}>
       <NavegacionAdmin activo="ganancias" alCambiar={alCambiarModulo} alSalir={alSalir} iconosSvg />
       <section className="sales-workspace clients-workspace">
         <header className="sales-topbar clients-topbar"><div><h1>Ganancias</h1><span>Elige un mes, abre un día y revisa los trabajos registrados</span></div><div className="sales-top-actions"><button type="button" onClick={abrirNuevo}>+ Registrar trabajo</button><button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button></div></header>

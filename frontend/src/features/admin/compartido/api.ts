@@ -21,6 +21,10 @@ export function obtenerUsuarioSesion(): UsuarioSesion | null {
   try { return JSON.parse(valor) as UsuarioSesion } catch { return null }
 }
 
+export function tienePermisoSesion(permiso: string) {
+  return obtenerUsuarioSesion()?.permisos.includes(permiso) ?? false
+}
+
 export function cerrarSesionLocal() {
   for (const almacenamiento of [sessionStorage, localStorage]) {
     almacenamiento.removeItem(CLAVE_TOKEN)

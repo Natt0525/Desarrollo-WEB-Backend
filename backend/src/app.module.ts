@@ -14,6 +14,7 @@ import { CatalogoPublicoModule } from './catalogo-publico/catalogo-publico.modul
 import { AutenticacionModule } from './autenticacion/autenticacion.module.js';
 import { VentasModule } from './ventas/ventas.module.js';
 import { ReportesModule } from './reportes/reportes.module.js';
+import { OrdenesModule } from './ordenes/ordenes.module.js';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { ReportesModule } from './reportes/reportes.module.js';
     AutenticacionModule,
     VentasModule,
     ReportesModule,
+    OrdenesModule,
   ],
   controllers: [AppController, DatabaseHealthController],
   providers: [AppService],

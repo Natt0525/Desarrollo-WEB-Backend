@@ -1,5 +1,45 @@
 # Progreso
 
+## Actualización - auditoría de seguridad
+
+- Se auditó autenticación, permisos, exposición de datos, archivos, configuración HTTP, sesiones, consultas y dependencias.
+- Por decisión posterior se conserva el CAPTCHA matemático de suma y su flujo de uso único; no se integra un proveedor externo.
+- La auditoría quedó registrada en `docs/auditoria-seguridad-2026-12-08.md`, con hallazgos priorizados para endurecimiento previo a producción.
+- `npm audit --omit=dev` informó 0 vulnerabilidades de producción en ambos proyectos.
+- Pasan build y lint de frontend y backend, además de 55 pruebas del backend en 18 archivos. El build conserva la advertencia conocida del paquete 3D de 588,58 kB.
+
+## Actualización - prueba integral de Órdenes de reparación
+
+- Se verificó el recorrido completo con frontend, API y `bdtecnico2`: recepción, dos trabajos, presupuesto versionado, aprobación, anticipo, pago, seguimiento, entrega y fotografías privadas.
+- La orden persistente de evidencia es `OR-00002`, quedó en estado Entregado con Bs 550 pagados y Bs 50 de saldo.
+- Se confirmaron dos versiones de presupuesto: la primera conserva la solicitud de cambio y la segunda permanece aprobada por Bs 600.
+- Se adjuntaron tres fotografías de recepción, diagnóstico y entrega. El archivo respondió `401` sin sesión y `200` con sesión autenticada.
+- Las diez capturas de pantalla y el resumen JSON de la ejecución se guardaron en `pruebas/`.
+- El usuario propietario temporal fue desactivado y se dieron de baja lógica un cliente y un técnico huérfanos de un intento previo. Se conservaron el cliente `CL-006` y el técnico `TEC004` porque forman parte de la orden de evidencia.
+- La revisión visual confirmó estados, jerarquía, navegación por pestañas y persistencia del listado final.
+
+## Actualización - módulo de Órdenes de reparación
+
+- Se añadió el módulo administrativo Órdenes con recepción, búsqueda por código, cliente, teléfono o equipo y filtro por estado.
+- `GET`, `POST` y `PATCH /ordenes` y sus subrecursos están protegidos por `ordenes.gestionar`; una sesión sin ese permiso recibe `403` y una solicitud sin sesión recibe `401`.
+- Cada orden conserva el cliente, equipo, falla, accesorios, verificación pendiente, diagnóstico, ubicación, siguiente paso y fechas de recepción, promesa y cierre.
+- Una orden admite varios trabajos asignables a técnicos activos, con diagnóstico, estado, precio aprobado y costo de repuesto corregible posteriormente.
+- Los presupuestos se guardan como versiones inmutables con sus items y la respuesta del cliente. Un cambio solicitado crea una versión nueva sin perder la anterior.
+- Se incorporaron anticipos, pagos, reembolsos y cálculo de saldo. Las fotografías se almacenan fuera de la carpeta pública y se sirven únicamente desde un endpoint autenticado.
+- El frontend ofrece una ficha con seguimiento, trabajos, presupuesto, pagos y fotos, estados de carga/error, navegación por teclado y adaptación móvil.
+- No fue necesaria una migración: las tablas ya existen en `001_esquema_inicial.sql`; TypeORM continúa con `synchronize: false`.
+- El backend arrancó con `OrdenesModule`, registró todas sus rutas y `GET /health/database` confirmó conexión con `bdtecnico2` en MariaDB 10.4.32.
+- Pasan build y lint de frontend y backend, además de 55 pruebas del backend en 18 archivos. El build mantiene la advertencia conocida del paquete 3D de 588,58 kB.
+
+## Actualización - permisos de lectura y gestión en Ganancias
+
+- `GET /ganancias` conserva el permiso `reportes.ver` para permitir la consulta de la planilla.
+- `POST /ganancias` y `PATCH /ganancias/:id/capital` ahora exigen `ordenes.gestionar`; una cuenta con acceso solo a reportes recibe `403` al intentar modificar datos.
+- El permiso `ordenes.gestionar` ya formaba parte del esquema y de la cuenta propietaria, por lo que no fue necesaria una migración adicional.
+- Ganancias funciona en modo de solo lectura para Editor y Redactor: carga únicamente la planilla y oculta las acciones de registro y corrección.
+- Sin sesión, la consulta protegida responde `401`. Las pruebas automatizadas cubren `401`, `403`, lectura autorizada y escritura autorizada.
+- Pasan build y lint de frontend y backend, además de 49 pruebas del backend en 16 archivos. El build conserva la advertencia conocida del paquete 3D de 588,58 kB.
+
 ## Actualización - módulo de usuarios y roles operativos
 
 - Se añadió el módulo administrativo Usuarios para crear, buscar, filtrar, desactivar y reactivar cuentas persistentes.
