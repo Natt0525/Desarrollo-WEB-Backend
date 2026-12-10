@@ -13,6 +13,9 @@ describe('validateEnvironment', () => {
     expect(result.DB_PORT).toBe(3306);
     expect(result.DB_PASSWORD).toBe('');
     expect(result.DB_LOGGING).toBe('false');
+    expect(result.NODE_ENV).toBe('development');
+    expect(result.BOOTSTRAP_TOKEN).toBe('');
+    expect(result.ALLOW_LOCAL_RECOVERY_CODE).toBe('false');
     expect(result.TRUST_PROXY_HOPS).toBe(0);
     expect(result.MAIL_ENABLED).toBe('false');
     expect(result.MAIL_HOST).toBe('smtp.gmail.com');
@@ -58,5 +61,31 @@ describe('validateEnvironment', () => {
     expect(validateEnvironment({ ...base, TRUST_PROXY_HOPS: '2' }).TRUST_PROXY_HOPS).toBe(2);
     expect(() => validateEnvironment({ ...base, TRUST_PROXY_HOPS: '-1' })).toThrow('TRUST_PROXY_HOPS');
     expect(() => validateEnvironment({ ...base, TRUST_PROXY_HOPS: 'todos' })).toThrow('TRUST_PROXY_HOPS');
+  });
+
+  it('rejects weak bootstrap secrets and local recovery in production', () => {
+    const base = {
+      DB_HOST: '127.0.0.1',
+      DB_USERNAME: 'database_user',
+      DB_DATABASE: 'bdtecnico',
+    };
+    expect(() => validateEnvironment({ ...base, BOOTSTRAP_TOKEN: 'corto' })).toThrow('BOOTSTRAP_TOKEN');
+    expect(() => validateEnvironment({
+      ...base,
+      NODE_ENV: 'production',
+      MAIL_ENABLED: 'true',
+      MAIL_USER: 'correo@example.com',
+      MAIL_PASSWORD: 'secreto',
+      ALLOW_LOCAL_RECOVERY_CODE: 'true',
+    })).toThrow('ALLOW_LOCAL_RECOVERY_CODE');
+  });
+
+  it('requires configured email delivery in production', () => {
+    expect(() => validateEnvironment({
+      DB_HOST: '127.0.0.1',
+      DB_USERNAME: 'database_user',
+      DB_DATABASE: 'bdtecnico',
+      NODE_ENV: 'production',
+    })).toThrow('MAIL_ENABLED must be true in production');
   });
 });

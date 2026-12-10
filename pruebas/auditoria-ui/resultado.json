@@ -90,6 +90,17 @@
       "sinFilasOcultas": true
     },
     {
+      "modulo": "Bitácora",
+      "width": 320,
+      "height": 740,
+      "pagina": 320,
+      "ancho": 320,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
       "modulo": "Celulares",
       "width": 375,
       "height": 812,
@@ -178,6 +189,17 @@
       "sinFilasOcultas": true
     },
     {
+      "modulo": "Bitácora",
+      "width": 375,
+      "height": 812,
+      "pagina": 375,
+      "ancho": 375,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
       "modulo": "Celulares",
       "width": 390,
       "height": 844,
@@ -256,6 +278,17 @@
     },
     {
       "modulo": "Usuarios",
+      "width": 390,
+      "height": 844,
+      "pagina": 390,
+      "ancho": 390,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Bitácora",
       "width": 390,
       "height": 844,
       "pagina": 390,
@@ -354,6 +387,17 @@
       "sinFilasOcultas": true
     },
     {
+      "modulo": "Bitácora",
+      "width": 768,
+      "height": 1024,
+      "pagina": 768,
+      "ancho": 768,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
       "modulo": "Celulares",
       "width": 1024,
       "height": 768,
@@ -442,6 +486,17 @@
       "sinFilasOcultas": true
     },
     {
+      "modulo": "Bitácora",
+      "width": 1024,
+      "height": 768,
+      "pagina": 1009,
+      "ancho": 1024,
+      "mismaFila": false,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
       "modulo": "Celulares",
       "width": 844,
       "height": 390,
@@ -520,6 +575,17 @@
     },
     {
       "modulo": "Usuarios",
+      "width": 844,
+      "height": 390,
+      "pagina": 829,
+      "ancho": 844,
+      "mismaFila": true,
+      "tactil": true,
+      "activoVisible": true,
+      "sinFilasOcultas": true
+    },
+    {
+      "modulo": "Bitácora",
       "width": 844,
       "height": 390,
       "pagina": 829,

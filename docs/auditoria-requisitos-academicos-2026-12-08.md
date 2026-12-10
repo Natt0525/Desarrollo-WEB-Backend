@@ -1,6 +1,10 @@
 # Auditoría de cumplimiento de requisitos académicos
 
 Fecha: 8 de diciembre de 2026
+
+## Seguimiento posterior - H-05 completado
+
+El 10 de diciembre de 2026 se completó H-05. `GET /bitacora-accesos` exige sesión y `administracion.gestionar`, acepta búsqueda, evento, fechas y paginación, y devuelve usuario, IP, navegador, evento y fecha/hora. El panel incluye una pantalla responsive de solo lectura. Pasaron 14 pruebas integrales sobre MariaDB de XAMPP y 69 pruebas habituales; la auditoría de interfaz verificó los nueve módulos en seis tamaños con 66 comprobaciones. Las afirmaciones posteriores que dicen que H-05 sigue abierto se conservan únicamente como registro histórico de la auditoría original.
 Proyecto auditado: ZION TECH
 Alcance: frontend React/Vite, backend NestJS, migraciones MySQL, pruebas automatizadas y documentación del repositorio.
 

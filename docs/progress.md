@@ -1,5 +1,24 @@
 # Progreso
 
+## Actualización - bitácora administrativa consultable (10 de diciembre de 2026)
+
+- Se completó H-05 con `GET /bitacora-accesos`, protegido por `administracion.gestionar`. Admite búsqueda por usuario, IP o navegador, filtro de evento, intervalo de fechas, límite de 1 a 100 registros y paginación estable por fecha e identificador.
+- La respuesta incluye usuario asociado o intentado, evento, dirección IP, navegador y fecha/hora en ISO. No expone contraseñas, tokens ni otros datos privados.
+- El panel administrativo incorpora el noveno módulo, “Bitácora”, con filtros etiquetados, tabla de solo lectura, tarjetas responsive, estados de carga/error/vacío y paginación accesible.
+- La navegación móvil compartida permite alcanzar los nueve módulos mediante desplazamiento horizontal, conserva controles de al menos 44 × 44 px y oculta únicamente la barra visual de desplazamiento.
+- Validación: 69 pruebas habituales y 14 casos integrales contra MariaDB de XAMPP; build y lint correctos en backend y frontend. La auditoría de UI aprobó 66 comprobaciones en seis tamaños, teclado y texto ampliado.
+- Próximo paso: preparar Docker para frontend, backend y dependencias de ejecución.
+
+## Actualización - bootstrap y recuperación atómicos (10 de diciembre de 2026)
+
+- Se cerraron A-01 y A-02 de la auditoría de seguridad. La primera cuenta propietaria exige `BOOTSTRAP_TOKEN`, un secreto explícito de al menos 32 caracteres que nunca se guarda en el repositorio.
+- La creación inicial bloquea la fila del rol propietario y comprueba/crea el usuario dentro de una sola transacción. Dos solicitudes concurrentes producen exactamente una cuenta; la otra recibe `409`.
+- El código de recuperación local queda desactivado por defecto mediante `ALLOW_LOCAL_RECOVERY_CODE=false`; solo puede habilitarse explícitamente fuera de producción. En producción el backend rechaza esa opción y exige correo configurado.
+- El restablecimiento bloquea el token, cambia la contraseña, consume el código, revoca sesiones y registra la bitácora en una sola transacción. Un mismo código no puede cambiar dos veces la contraseña bajo concurrencia.
+- La pantalla de configuración inicial solicita el secreto de bootstrap y `.env.example` documenta las nuevas variables sin incluir secretos reales.
+- Validación: 65 pruebas habituales, build y lint de backend y frontend correctos. Las 13 pruebas integrales sobre una base temporal MariaDB aprobaron y limpiaron la base al terminar.
+- Próximo paso: H-05, consulta administrativa paginada de la bitácora de accesos.
+
 ## Actualización - publicación del código y documentación (8 de diciembre de 2026)
 
 - La rama principal del proyecto se publica en `https://github.com/Natt0525/Desarrollo-WEB-Backend`.

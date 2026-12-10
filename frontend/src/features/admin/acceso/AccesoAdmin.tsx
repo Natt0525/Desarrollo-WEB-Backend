@@ -76,7 +76,7 @@ export default function AccesoAdmin({ abierto, alCerrar, alIngresar }: Propiedad
     evento.preventDefault(); setProcesando(true); setError('')
     const datos = new FormData(evento.currentTarget)
     try {
-      await configurarPropietario({ nombreUsuario: String(datos.get('usuario')), correo: String(datos.get('correo')) || null, contrasena: String(datos.get('clave')) })
+      await configurarPropietario({ nombreUsuario: String(datos.get('usuario')), correo: String(datos.get('correo')) || null, contrasena: String(datos.get('clave')), tokenConfiguracion: String(datos.get('tokenConfiguracion')) })
       setVista('login'); setMensaje('Cuenta propietaria creada. Ya puedes ingresar.'); await renovarCaptcha()
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo crear la cuenta.') }
     finally { setProcesando(false) }
@@ -117,6 +117,7 @@ export default function AccesoAdmin({ abierto, alCerrar, alIngresar }: Propiedad
       </form>}
       {vista === 'configuracion' && <form className="login-form" onSubmit={enviarConfiguracion}>
         <label><span>Nombre de usuario</span><input ref={usuarioRef} name="usuario" type="text" minLength={3} required /></label><label><span>Correo</span><input name="correo" type="email" autoComplete="email" required /></label>
+        <label><span>Secreto de configuración inicial</span><input name="tokenConfiguracion" type="password" minLength={32} maxLength={512} autoComplete="off" required /><small className="recovery-help">Debe coincidir con BOOTSTRAP_TOKEN configurado en el backend.</small></label>
         <CampoContrasenaNueva nombre="clave" etiqueta="Contraseña intermedia o fuerte" />
         <button className="login-submit" type="submit" disabled={procesando}><span>{procesando ? 'Creando…' : 'Crear cuenta propietaria'}</span><b>→</b></button>
       </form>}

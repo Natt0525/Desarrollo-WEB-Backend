@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cambiarEstadoUsuarioSchema, crearUsuarioSchema } from './autenticacion.schemas.js';
+import { cambiarEstadoUsuarioSchema, configurarPropietarioSchema, consultarBitacoraSchema, crearUsuarioSchema } from './autenticacion.schemas.js';
 
 describe('esquemas de gestion de usuarios', () => {
   it.each(['propietario', 'editor', 'redactor', 'tecnico'])('acepta el rol %s', (rol) => {
@@ -24,5 +24,23 @@ describe('esquemas de gestion de usuarios', () => {
   it('requiere un estado booleano', () => {
     expect(cambiarEstadoUsuarioSchema.safeParse({ activo: false }).success).toBe(true);
     expect(cambiarEstadoUsuarioSchema.safeParse({ activo: 'no' }).success).toBe(false);
+  });
+
+  it('exige un secreto robusto para configurar la primera cuenta', () => {
+    const base = {
+      nombreUsuario: 'propietaria',
+      correo: 'propietaria@example.com',
+      contrasena: 'TallerSeguro2026!',
+    };
+    expect(configurarPropietarioSchema.safeParse({ ...base, tokenConfiguracion: 'corto' }).success).toBe(false);
+    expect(configurarPropietarioSchema.safeParse({ ...base, tokenConfiguracion: 'b'.repeat(32) }).success).toBe(true);
+  });
+
+  it('valida paginación y rango de la bitácora', () => {
+    expect(consultarBitacoraSchema.parse({})).toMatchObject({ pagina: 1, limite: 25, buscar: '' });
+    expect(consultarBitacoraSchema.safeParse({ pagina: '2', limite: '50', evento: 'bloqueo' }).success).toBe(true);
+    expect(consultarBitacoraSchema.safeParse({ pagina: '0' }).success).toBe(false);
+    expect(consultarBitacoraSchema.safeParse({ limite: '101' }).success).toBe(false);
+    expect(consultarBitacoraSchema.safeParse({ desde: '2026-12-10', hasta: '2026-12-09' }).success).toBe(false);
   });
 });

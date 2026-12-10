@@ -14,13 +14,16 @@
 
 Las pruebas usan IP reenviadas únicamente después de configurar un proxy de confianza. Comprueban 429, mensaje en español, `Retry-After-*`, normalización de cuenta y que rutas como `/autenticacion/estado` no hereden el límite. En producción directa se debe conservar `TRUST_PROXY_HOPS=0`; detrás de un proxy propio se configura el número exacto de saltos.
 
-## Integración automatizada de autenticación — H-02
+## Integración automatizada de autenticación — H-02, A-01 y A-02
 
 Desde `backend/`, ejecutar `npm.cmd run test:auth:integration`. El servidor MySQL/MariaDB debe estar iniciado; no es necesario iniciar la API por separado. La prueba carga las variables de conexión del entorno o `.env`, crea su propia aplicación NestJS y verifica `GET /health/database`.
 
 La cuenta de base de datos de pruebas necesita permisos para crear y eliminar una base y crear un trigger de prueba. Cada ejecución crea exclusivamente `zion_auth_test_<16 caracteres hexadecimales>`, aplica las migraciones SQL 001 y 004 allí y la elimina al finalizar. Se retira y comprueba el `USE bdtecnico2` histórico antes de ejecutar esas migraciones; no se aplica el esquema inicial sobre la base de desarrollo. `synchronize` permanece deshabilitado y el servicio de correo se sustituye para evitar envíos.
 
-Los 11 casos verifican:
+Los 14 casos verifican:
+
+- consulta de `GET /bitacora-accesos` protegida por permiso, con búsqueda, evento, intervalo de fechas, paginación y fecha/hora serializada;
+- resultado actualizado del 10 de diciembre de 2026: 14 casos aprobados en MariaDB de XAMPP, además de las 69 pruebas habituales; la ejecución limpió su base temporal;
 
 - dos respuestas 401 con contador persistido y una tercera 423 con bloqueo de 15 minutos;
 - denegación hasta un milisegundo antes del vencimiento, sin prórroga, y acceso permitido exactamente al vencer;
@@ -30,8 +33,10 @@ Los 11 casos verifican:
 - bitácora de fallo, bloqueo, ingreso y salida con usuario, IP, navegador, fecha y hora; revocación efectiva tras logout;
 - usuarios inexistentes/inactivos sin sesión nueva;
 - reversión de contador y sesión si falla la inserción de bitácora, manteniendo consumido el CAPTCHA.
+- secreto obligatorio y creación transaccional de una sola propietaria ante dos solicitudes simultáneas;
+- consumo único concurrente del código de recuperación, cambio único de contraseña y revocación de sesiones.
 
-Resultado del 8 de diciembre de 2026: 11 casos aprobados en MariaDB 10.4.32, además de las 55 pruebas habituales (`npm.cmd run test`). La ejecución final limpió su base y se comprobó que no quedan bases temporales. El motor MySQL sigue pendiente de validación si se requiere específicamente en la entrega.
+Resultado del 10 de diciembre de 2026: 14 casos aprobados en MariaDB de XAMPP, además de las 69 pruebas habituales (`npm.cmd run test`). La ejecución final limpió su base temporal. El motor MySQL sigue pendiente de validación si se requiere específicamente en la entrega.
 
 ## Resultado ejecutado - Órdenes de reparación
 
@@ -86,7 +91,7 @@ Los escenarios actuales cubren los catálogos públicos, los módulos administra
 
 ## Autenticación administrativa
 
-1. Con una base sin usuarios, crear una sola cuenta propietaria desde la pantalla de configuración inicial.
+1. Con una base sin usuarios y `BOOTSTRAP_TOKEN` configurado, crear una sola cuenta propietaria desde la pantalla usando el mismo secreto; confirmar que un secreto incorrecto recibe `401`.
 2. Confirmar que la contraseña se guarda como hash `scrypt` y se clasifica como intermedia o fuerte.
 3. Resolver el CAPTCHA e iniciar sesión; comprobar que las rutas administrativas rechazan solicitudes sin token.
 4. Fallar tres veces la contraseña, renovando el CAPTCHA, y comprobar el bloqueo temporal de 15 minutos.

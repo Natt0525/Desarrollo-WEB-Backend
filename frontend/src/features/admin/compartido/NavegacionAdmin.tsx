@@ -64,6 +64,14 @@ function IconoModulo({ modulo }: { modulo: ModuloAdmin }) {
     </svg>
   )
 
+  if (modulo === 'bitacora') return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 3h14v18H5zM8 7h8M8 11h5" />
+      <circle cx="16" cy="16" r="3" />
+      <path d="M16 14.5V16l1 1" />
+    </svg>
+  )
+
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="9" cy="8" r="3" />

@@ -92,6 +92,9 @@ try {
         reparaciones: { cantidad: 0, ingresos: 0, costos: 0, comisiones: 0, resultadoNeto: 0 },
         inventario: { cantidad: 0, ingresos: 0, costos: 0, resultadoNeto: 0 }, serieDiaria: []
       };
+      if (url.pathname === '/bitacora-accesos') dato = {
+        registros: [], paginacion: { pagina: 1, limite: 25, total: 0, totalPaginas: 1 }
+      };
       return new Response(JSON.stringify(dato), { status: 200, headers: { 'Content-Type': 'application/json' } });
     };
   ` })
@@ -101,7 +104,7 @@ try {
   }
   await medidas(390, 844)
   await enviar('Page.navigate', { url: `${origen}/#inventario` })
-  await hasta('document.querySelectorAll(".sales-rail nav button").length === 8')
+  await hasta('document.querySelectorAll(".sales-rail nav button").length === 9')
   const modulos = await evaluar('Array.from(document.querySelectorAll(".sales-rail nav button"), b => b.textContent.trim())')
   for (const [width, height] of [[320, 740], [375, 812], [390, 844], [768, 1024], [1024, 768], [844, 390]]) {
     await medidas(width, height)
@@ -142,6 +145,8 @@ try {
   }
   await capturar('navegacion-texto-ampliado.png')
   await evaluar(`document.querySelector('#texto-prueba').remove()`)
+  await evaluar(`Array.from(document.querySelectorAll('.sales-rail nav button')).find(b => b.textContent.trim() === 'Usuarios').click()`)
+  await hasta(`document.querySelector('.sales-rail [aria-current="page"]')?.textContent.trim() === 'Usuarios'`)
   await evaluar(`document.querySelector('.sales-top-actions button').click()`)
   await hasta('Boolean(document.querySelector(".new-password-field input"))')
 

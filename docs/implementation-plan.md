@@ -6,17 +6,26 @@ H-01 (navegación móvil compartida) y H-04 (indicador visible de fortaleza) est
 
 H-02 está completado: contador protegido por transacción y bloqueo de fila, CAPTCHA de consumo atómico y 11 pruebas HTTP de integración aprobadas sobre MariaDB. La bitácora ya mapea `fechaEvento`. H-03 también está protegido dentro de NestJS con límites diferenciados por IP y cuenta; el límite distribuido del ingress queda ligado al despliegue con varias réplicas.
 
-Antes del despliegue falta H-05 (consulta administrativa de bitácora) de `auditoria-requisitos-academicos-2026-12-08.md`.
+A-01 y A-02 también están completados: el bootstrap exige un secreto externo y se serializa con bloqueo transaccional; el código local de recuperación está desactivado por defecto y el consumo del token es atómico. La integración de autenticación cubre ahora 13 casos concurrentes.
+
+H-05 (consulta administrativa de bitácora) ya está completado y validado; se conserva su auditoría como evidencia histórica.
 
 Este documento organiza las etapas confirmadas para construir, integrar y entregar la aplicación.
 
 ## Orden para retomar
 
-1. Resolver H-05: consulta administrativa paginada de los registros de acceso, con fecha y hora.
-2. Completar A-01 y A-02 de `auditoria-seguridad-2026-12-08.md`; A-03 ya tiene protección en NestJS y se completará en el ingress si existen varias réplicas.
-3. Preparar Docker para frontend, backend y sus dependencias de ejecución.
-4. Preparar una implementación de Kubernetes para la etapa 4, con límite distribuido en ingress o almacenamiento compartido.
-5. Validar el despliegue y documentar su dirección definitiva. La dirección del código ya está registrada.
+H-05 está completado: la bitácora administrativa ya cuenta con endpoint protegido, filtros, paginación, pantalla responsive y una prueba de integración real. La suite de autenticación cubre 14 casos.
+
+Orden vigente:
+
+1. Preparar Docker para frontend, backend y sus dependencias de ejecución.
+2. Preparar Kubernetes para la etapa 4, con límite distribuido en ingress o almacenamiento compartido.
+3. Validar el despliegue y documentar su dirección definitiva.
+
+La secuencia siguiente se conserva como estado anterior a completar H-05:
+
+1. H-05 quedó completado con consulta paginada, pantalla y pruebas.
+2. Continuar con Docker, Kubernetes y validación del despliegue según el orden vigente anterior.
 
 El módulo de Órdenes de reparación y su prueba integral contra `bdtecnico2` están completados. Antes de preparar el despliegue se deben resolver los hallazgos altos de la auditoría.
 

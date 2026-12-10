@@ -6,8 +6,10 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, MoreThan, Repository } from 'typeorm';
 import {
@@ -20,6 +22,7 @@ import {
 } from './autenticacion.entities.js';
 import type {
   ConfigurarPropietarioDto,
+  ConsultarBitacoraDto,
   CrearUsuarioDto,
   LoginDto,
   RestablecerDto,
@@ -31,6 +34,7 @@ import {
   derivarContrasena,
   generarToken,
   hashToken,
+  tokensCoinciden,
   verificarContrasena,
 } from './seguridad.js';
 
@@ -48,6 +52,7 @@ export class AutenticacionService {
     @InjectRepository(TokenRestablecimiento) private readonly tokens: Repository<TokenRestablecimiento>,
     @InjectRepository(RegistroAcceso) private readonly registros: Repository<RegistroAcceso>,
     private readonly correoRecuperacion: CorreoRecuperacionService,
+    private readonly config: ConfigService,
   ) {}
 
   async estado() {
@@ -68,8 +73,41 @@ export class AutenticacionService {
   }
 
   async configurarPropietario(datos: ConfigurarPropietarioDto) {
-    if ((await this.usuarios.count()) !== 0) throw new ConflictException('La cuenta propietaria ya fue configurada.');
-    return this.crearUsuario({ ...datos, rol: 'propietario' });
+    const tokenEsperado = this.config.get<string>('BOOTSTRAP_TOKEN', '');
+    if (!tokenEsperado) {
+      throw new ServiceUnavailableException('La configuración inicial no está habilitada. Define BOOTSTRAP_TOKEN en el backend.');
+    }
+    if (!tokensCoinciden(datos.tokenConfiguracion, tokenEsperado)) {
+      throw new UnauthorizedException('El secreto de configuración inicial no es válido.');
+    }
+    const fortaleza = clasificarContrasena(datos.contrasena);
+    if (fortaleza === 'debil') throw new BadRequestException('Usa una contraseña intermedia o fuerte con mayúsculas, minúsculas y números.');
+    const hashContrasena = await derivarContrasena(datos.contrasena);
+
+    return this.usuarios.manager.transaction(async (gestor) => {
+      // La fila del rol serializa los intentos de bootstrap antes de comprobar la tabla de usuarios.
+      const rol = await gestor.getRepository(Rol).createQueryBuilder('rol')
+        .leftJoinAndSelect('rol.permisos', 'permiso')
+        .where('rol.nombre = :nombre', { nombre: 'propietario' })
+        .setLock('pessimistic_write')
+        .getOne();
+      if (!rol) throw new NotFoundException('El rol propietario no existe.');
+      const usuarios = gestor.getRepository(Usuario);
+      if ((await usuarios.count()) !== 0) throw new ConflictException('La cuenta propietaria ya fue configurada.');
+      const usuario = await usuarios.save(usuarios.create({
+        nombreUsuario: datos.nombreUsuario,
+        correo: datos.correo || null,
+        hashContrasena,
+        fortalezaContrasena: fortaleza,
+        intentosFallidos: 0,
+        bloqueadoHasta: null,
+        activo: true,
+        ultimoAcceso: null,
+        fechaBaja: null,
+        roles: [rol],
+      }));
+      return this.presentarUsuario(usuario);
+    });
   }
 
   async crearUsuario(datos: CrearUsuarioDto) {
@@ -99,6 +137,51 @@ export class AutenticacionService {
 
   async listarUsuarios() {
     return (await this.usuarios.find({ order: { nombreUsuario: 'ASC' } })).map((u) => this.presentarUsuario(u));
+  }
+
+  async listarBitacora(consulta: ConsultarBitacoraDto) {
+    const query = this.registros.createQueryBuilder('registro')
+      .leftJoinAndSelect('registro.usuario', 'usuario')
+      .orderBy('registro.fechaEvento', 'DESC')
+      .addOrderBy('registro.id', 'DESC');
+
+    if (consulta.buscar) {
+      query.andWhere(
+        '(registro.usuarioIntentado LIKE :buscar OR usuario.nombreUsuario LIKE :buscar OR registro.direccionIp LIKE :buscar OR registro.navegador LIKE :buscar)',
+        { buscar: `%${consulta.buscar}%` },
+      );
+    }
+    if (consulta.evento) query.andWhere('registro.evento = :evento', { evento: consulta.evento });
+    if (consulta.desde) {
+      query.andWhere('registro.fechaEvento >= :desde', { desde: new Date(`${consulta.desde}T00:00:00.000Z`) });
+    }
+    if (consulta.hasta) {
+      const inicioSiguienteDia = new Date(new Date(`${consulta.hasta}T00:00:00.000Z`).getTime() + 86_400_000);
+      query.andWhere('registro.fechaEvento < :hasta', { hasta: inicioSiguienteDia });
+    }
+
+    const [registros, total] = await query
+      .skip((consulta.pagina - 1) * consulta.limite)
+      .take(consulta.limite)
+      .getManyAndCount();
+
+    return {
+      registros: registros.map((registro) => ({
+        id: registro.id,
+        usuario: registro.usuario ? { id: registro.usuario.id, nombreUsuario: registro.usuario.nombreUsuario } : null,
+        usuarioIntentado: registro.usuarioIntentado,
+        evento: registro.evento,
+        direccionIp: registro.direccionIp,
+        navegador: registro.navegador,
+        fechaEvento: registro.fechaEvento.toISOString(),
+      })),
+      paginacion: {
+        pagina: consulta.pagina,
+        limite: consulta.limite,
+        total,
+        totalPaginas: Math.max(1, Math.ceil(total / consulta.limite)),
+      },
+    };
   }
 
   async cambiarEstadoUsuario(id: string, activo: boolean, usuarioActualId: string) {
@@ -209,7 +292,8 @@ export class AutenticacionService {
         return { mensaje: 'Si la cuenta existe y tiene un correo registrado, recibirás un código válido durante 15 minutos.' };
       }
       const puedeEnviarCorreo = Boolean(usuario.correo && this.correoRecuperacion.estaConfigurado());
-      const permiteCodigoLocal = process.env.NODE_ENV !== 'production';
+      const permiteCodigoLocal = this.config.get<string>('ALLOW_LOCAL_RECOVERY_CODE', 'false') === 'true'
+        && this.config.get<string>('NODE_ENV', 'development') !== 'production';
       if (!puedeEnviarCorreo && !permiteCodigoLocal) {
         return { mensaje: 'Si la cuenta existe y tiene un correo registrado, recibirás un código válido durante 15 minutos.' };
       }
@@ -244,22 +328,39 @@ export class AutenticacionService {
   }
 
   async restablecer(datos: RestablecerDto, contexto: Contexto) {
-    const token = await this.tokens.findOne({
-      where: { hashToken: hashToken(datos.token), fechaUso: IsNull(), fechaExpiracion: MoreThan(new Date()) },
-      relations: { usuario: true },
-    });
-    if (!token) throw new BadRequestException('El código es inválido o venció.');
     const fortaleza = clasificarContrasena(datos.contrasena);
     if (fortaleza === 'debil') throw new BadRequestException('La nueva contraseña debe ser intermedia o fuerte.');
-    token.usuario.hashContrasena = await derivarContrasena(datos.contrasena);
-    token.usuario.fortalezaContrasena = fortaleza;
-    token.usuario.intentosFallidos = 0;
-    token.usuario.bloqueadoHasta = null;
-    token.fechaUso = new Date();
-    await this.usuarios.save(token.usuario);
-    await this.tokens.save(token);
-    await this.sesiones.update({ usuarioId: token.usuarioId, fechaRevocacion: IsNull() }, { fechaRevocacion: new Date() });
-    await this.registrar(token.usuarioId, token.usuario.nombreUsuario, 'recuperacion_completada', contexto);
+    const hashContrasena = await derivarContrasena(datos.contrasena);
+    const ahora = new Date();
+    await this.usuarios.manager.transaction(async (gestor) => {
+      const tokens = gestor.getRepository(TokenRestablecimiento);
+      const token = await tokens.createQueryBuilder('token')
+        .innerJoinAndSelect('token.usuario', 'usuario')
+        .where('token.hashToken = :hash', { hash: hashToken(datos.token) })
+        .andWhere('token.fechaUso IS NULL')
+        .andWhere('token.fechaExpiracion > :ahora', { ahora })
+        .setLock('pessimistic_write')
+        .getOne();
+      if (!token) throw new BadRequestException('El código es inválido o venció.');
+      token.usuario.hashContrasena = hashContrasena;
+      token.usuario.fortalezaContrasena = fortaleza;
+      token.usuario.intentosFallidos = 0;
+      token.usuario.bloqueadoHasta = null;
+      token.fechaUso = ahora;
+      await gestor.getRepository(Usuario).save(token.usuario);
+      await tokens.save(token);
+      await gestor.getRepository(SesionUsuario).update(
+        { usuarioId: token.usuarioId, fechaRevocacion: IsNull() },
+        { fechaRevocacion: ahora },
+      );
+      await this.registrar(
+        token.usuarioId,
+        token.usuario.nombreUsuario,
+        'recuperacion_completada',
+        contexto,
+        gestor.getRepository(RegistroAcceso),
+      );
+    });
     return { mensaje: 'Contraseña actualizada. Ya puedes iniciar sesión.' };
   }
 

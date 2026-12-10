@@ -1120,9 +1120,13 @@
     grid-auto-columns: minmax(max-content, 1fr);
     grid-template-columns: none;
     overflow-x: auto;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     gap: 2px;
     margin: 0;
+  }
+  .sales-rail nav::-webkit-scrollbar {
+    display: none;
   }
   .sales-rail nav button {
     min-width: 82px;

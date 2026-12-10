@@ -12,4 +12,4 @@ export type CampoFormulario = {
   grupo?: string
 }
 
-export type ModuloAdmin = 'celulares' | 'pantallas' | 'clientes' | 'ordenes' | 'tecnicos' | 'ganancias' | 'reportes' | 'usuarios'
+export type ModuloAdmin = 'celulares' | 'pantallas' | 'clientes' | 'ordenes' | 'tecnicos' | 'ganancias' | 'reportes' | 'usuarios' | 'bitacora'

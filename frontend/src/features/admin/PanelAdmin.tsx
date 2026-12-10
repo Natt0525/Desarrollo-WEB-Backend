@@ -7,6 +7,7 @@ import GananciasPanel from './modulos/ganancias'
 import ReportesPanel from './modulos/reportes'
 import UsuariosPanel from './modulos/usuarios'
 import OrdenesPanel from './modulos/ordenes'
+import BitacoraPanel from './modulos/bitacora'
 import { obtenerModulosPermitidos } from './compartido/permisosModulos'
 import type { ModuloAdmin } from './compartido/tipos'
 
@@ -41,6 +42,10 @@ export default function PanelAdmin({ alSalir }: Propiedades) {
 
   if (modulo === 'usuarios') {
     return <UsuariosPanel alCambiarModulo={setModulo} alSalir={alSalir} />
+  }
+
+  if (modulo === 'bitacora') {
+    return <BitacoraPanel alCambiarModulo={setModulo} alSalir={alSalir} />
   }
 
   return <CelularesPanel alCambiarModulo={setModulo} alSalir={alSalir} />

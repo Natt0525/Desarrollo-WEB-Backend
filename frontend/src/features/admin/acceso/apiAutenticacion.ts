@@ -11,7 +11,7 @@ export async function ingresar(datos: { usuario: string; contrasena: string; cap
   return respuesta.usuario
 }
 
-export const configurarPropietario = (datos: { nombreUsuario: string; correo: string | null; contrasena: string }) =>
+export const configurarPropietario = (datos: { nombreUsuario: string; correo: string | null; contrasena: string; tokenConfiguracion: string }) =>
   solicitarApi<UsuarioSesion>('/autenticacion/configurar-propietario', { method: 'POST', body: JSON.stringify(datos) })
 
 export const verificarSesion = () => solicitarApi<{ usuario: UsuarioSesion }>('/autenticacion/sesion')

@@ -1,0 +1,60 @@
+.bitacora-filtros {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.6fr) minmax(180px, 1fr) minmax(145px, .8fr) minmax(145px, .8fr) auto;
+  gap: 12px;
+  align-items: end;
+  padding: 18px 20px;
+  border: 1px solid var(--client-border);
+  background: #fff;
+}
+.bitacora-filtros label { display: grid; gap: 7px; color: #344054; font-size: 12px; font-weight: 750; }
+.bitacora-filtros input, .bitacora-filtros select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid #b9c0cc; border-radius: 0; background: #fff; color: #172033; font: inherit; font-weight: 500; }
+.bitacora-filtros input:focus, .bitacora-filtros select:focus { outline: 3px solid rgba(36, 71, 184, .18); border-color: #2447b8; }
+.bitacora-filtro-acciones { display: flex; gap: 8px; }
+.bitacora-filtro-acciones button, .bitacora-paginacion button { min-height: 44px; padding: 0 14px; border: 1px solid #2447b8; background: #2447b8; color: #fff; font-weight: 750; cursor: pointer; }
+.bitacora-filtro-acciones button + button { color: #2447b8; background: #fff; }
+.bitacora-tabla-wrap { margin-top: 16px; }
+.bitacora-tabla thead th:first-child { width: 18%; }
+.bitacora-tabla thead th:nth-child(2) { width: 17%; }
+.bitacora-tabla thead th:nth-child(3) { width: 20%; }
+.bitacora-tabla thead th:nth-child(4) { width: 15%; }
+.bitacora-tabla thead th:nth-child(5) { width: 30%; }
+.bitacora-tabla td { vertical-align: top; }
+.bitacora-tabla td small { display: block; margin-top: 5px; color: var(--client-muted); font-size: 12px; }
+.bitacora-tabla code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+.bitacora-evento { display: inline-flex; min-height: 30px; align-items: center; padding: 4px 9px; border: 1px solid #a9b8e9; background: #f1f4ff; color: #2447b8; font-size: 12px; font-weight: 750; }
+.bitacora-evento--inicio_fallido, .bitacora-evento--bloqueo { border-color: #d5aaa7; background: #fff1f0; color: #7b302b; }
+.bitacora-evento--inicio_exitoso, .bitacora-evento--recuperacion_completada { border-color: #8bc0a5; background: #edf9f2; color: #17623e; }
+.bitacora-agente { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.45; }
+.bitacora-actualizando { margin: 0; padding: 10px 16px; background: #eaf0ff; color: #2447b8; font-size: 12px; font-weight: 700; }
+.bitacora-paginacion { display: flex; min-height: 68px; align-items: center; justify-content: center; gap: 18px; padding: 12px 16px; border-top: 1px solid var(--client-border); }
+.bitacora-paginacion span { color: #475467; font-size: 13px; text-align: center; }
+.bitacora-paginacion button { min-width: 100px; }
+.bitacora-paginacion button:disabled { border-color: #c9cdd3; background: #eef0f3; color: #707783; cursor: not-allowed; }
+
+@media (max-width: 1180px) {
+  .bitacora-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bitacora-filtro-acciones { grid-column: 1 / -1; }
+}
+
+@media (max-width: 860px) {
+  .bitacora-filtros { grid-template-columns: 1fr 1fr; padding: 14px; }
+  .bitacora-filtros label:first-child, .bitacora-filtro-acciones { grid-column: 1 / -1; }
+  .bitacora-tabla thead { display: none; }
+  .bitacora-tabla, .bitacora-tabla tbody, .bitacora-tabla tr, .bitacora-tabla td { display: block; width: 100%; }
+  .bitacora-tabla tbody { padding: 12px; }
+  .bitacora-tabla tr { margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--client-border); background: #fff; }
+  .bitacora-tabla td { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; padding: 8px 0; border: 0; border-bottom: 1px solid #edf0f4; }
+  .bitacora-tabla td:last-child { border-bottom: 0; }
+  .bitacora-tabla td::before { content: attr(data-label); color: #667085; font-size: 12px; font-weight: 750; }
+}
+
+@media (max-width: 520px) {
+  .bitacora-filtros { grid-template-columns: 1fr; }
+  .bitacora-filtros label, .bitacora-filtros label:first-child, .bitacora-filtro-acciones { grid-column: 1; }
+  .bitacora-filtro-acciones { flex-direction: column; }
+  .bitacora-tabla td { grid-template-columns: 1fr; gap: 4px; }
+  .bitacora-paginacion { flex-wrap: wrap; gap: 8px; }
+  .bitacora-paginacion span { order: -1; width: 100%; }
+  .bitacora-paginacion button { flex: 1; }
+}

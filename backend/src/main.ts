@@ -27,6 +27,7 @@ async function bootstrap() {
       .setTitle('API ZION TECH')
       .setDescription('API para autenticación, inventarios, clientes, técnicos, ganancias, ventas, catálogos públicos y reportes.')
       .setVersion('1.0')
+      .addTag('bitacora-accesos', 'Consulta administrativa de eventos de acceso')
       .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'Token de sesión' }, 'sesion')
       .addTag('autenticacion', 'Acceso, sesión y recuperación de contraseña')
       .addTag('celulares', 'Inventario privado de celulares usados')

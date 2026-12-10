@@ -88,6 +88,9 @@ export class TokenRestablecimiento {
 export class RegistroAcceso {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true }) id: string;
   @Column({ name: 'usuario_id', type: 'bigint', unsigned: true, nullable: true }) usuarioId: string | null;
+  @ManyToOne(() => Usuario, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'usuario_id' })
+  usuario: Usuario | null;
   @Column({ name: 'usuario_intentado', type: 'varchar', length: 190, nullable: true }) usuarioIntentado: string | null;
   @Column({ type: 'enum', enum: ['inicio_exitoso', 'inicio_fallido', 'cierre_sesion', 'bloqueo', 'recuperacion_solicitada', 'recuperacion_completada'] })
   evento: 'inicio_exitoso' | 'inicio_fallido' | 'cierre_sesion' | 'bloqueo' | 'recuperacion_solicitada' | 'recuperacion_completada';

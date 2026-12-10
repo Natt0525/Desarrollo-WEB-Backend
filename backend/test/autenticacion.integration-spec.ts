@@ -14,6 +14,7 @@ import { AutenticacionModule } from '../src/autenticacion/autenticacion.module.j
 import { AutenticacionService } from '../src/autenticacion/autenticacion.service.js';
 import { DesafioCaptcha, RegistroAcceso, SesionUsuario, Usuario } from '../src/autenticacion/autenticacion.entities.js';
 import { CorreoRecuperacionService } from '../src/autenticacion/correo-recuperacion.service.js';
+import { verificarContrasena } from '../src/autenticacion/seguridad.js';
 import { LimiteFrecuenciaGuard } from '../src/autenticacion/limite-frecuencia.guard.js';
 import { DatabaseHealthController } from '../src/database/database-health.controller.js';
 
@@ -24,6 +25,7 @@ describe('Autenticación HTTP con transacciones reales', () => {
   const instante = new Date('2026-12-08T12:00:00.000Z');
   const clave = 'PruebaIntegracion2026!';
   const navegador = 'ZionAuthIntegration/1.0';
+  const tokenBootstrap = 'bootstrap-integracion-zion-2026-seguro';
   let conexion: Connection | undefined;
   let creada = false;
   let app: INestApplication<App> | undefined;
@@ -36,6 +38,9 @@ describe('Autenticación HTTP con transacciones reales', () => {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
     if (!process.env.DB_HOST || !process.env.DB_USERNAME) throw new Error('Configura DB_HOST y DB_USERNAME en el entorno de pruebas.');
+    process.env.NODE_ENV = 'test';
+    process.env.BOOTSTRAP_TOKEN = tokenBootstrap;
+    process.env.ALLOW_LOCAL_RECOVERY_CODE = 'true';
     expect(basePrueba).not.toBe(process.env.DB_DATABASE);
     const configuracion = {
       host: process.env.DB_HOST,
@@ -120,6 +125,66 @@ describe('Autenticación HTTP con transacciones reales', () => {
     expect((await ingresar('incorrecta')).status).toBe(401);
     expect((await ingresar('incorrecta')).status).toBe(423);
   }
+
+  it('protege y serializa la creación de la primera cuenta propietaria', async () => {
+    await bd.getRepository(Usuario).delete({ id: usuario.id });
+    const base = { correo: 'bootstrap@example.test', contrasena: clave, tokenConfiguracion: tokenBootstrap };
+    await request(app!.getHttpServer()).post('/autenticacion/configurar-propietario')
+      .send({ ...base, nombreUsuario: 'intruso', tokenConfiguracion: 'x'.repeat(32) })
+      .expect(401);
+    expect(await bd.getRepository(Usuario).count()).toBe(0);
+
+    const respuestas = await Promise.all([
+      request(app!.getHttpServer()).post('/autenticacion/configurar-propietario').send({ ...base, nombreUsuario: 'propietaria_uno' }),
+      request(app!.getHttpServer()).post('/autenticacion/configurar-propietario').send({ ...base, nombreUsuario: 'propietaria_dos', correo: 'bootstrap-dos@example.test' }),
+    ]);
+    expect(respuestas.map(({ status }) => status).sort((a, b) => a - b)).toEqual([201, 409]);
+    expect(await bd.getRepository(Usuario).count()).toBe(1);
+  });
+
+  it('consume el código de recuperación una sola vez bajo concurrencia', async () => {
+    const sesion = await ingresar();
+    expect(sesion.status).toBe(201);
+    const solicitud = await request(app!.getHttpServer()).post('/autenticacion/recuperacion')
+      .set('User-Agent', navegador)
+      .send({ usuario: usuario.nombreUsuario })
+      .expect(201);
+    const codigo = solicitud.body.codigoRecuperacion as string;
+    expect(codigo).toHaveLength(43);
+
+    const claves = ['NuevaSegura2026!Uno', 'NuevaSegura2026!Dos'];
+    const respuestas = await Promise.all(claves.map((contrasena) =>
+      request(app!.getHttpServer()).post('/autenticacion/restablecer')
+        .set('User-Agent', navegador)
+        .send({ token: codigo, contrasena }),
+    ));
+    expect(respuestas.map(({ status }) => status).sort((a, b) => a - b)).toEqual([201, 400]);
+    const actualizado = await estado();
+    const coincidencias = await Promise.all(claves.map((contrasena) => verificarContrasena(contrasena, actualizado.hashContrasena)));
+    expect(coincidencias.filter(Boolean)).toHaveLength(1);
+    expect(await bd.getRepository(SesionUsuario).findOneByOrFail({ usuarioId: usuario.id })).toMatchObject({ fechaRevocacion: instante });
+    expect((await bitacora()).filter(({ evento }) => evento === 'recuperacion_completada')).toHaveLength(1);
+  });
+
+  it('consulta la bitácora con filtros, fecha y paginación protegida', async () => {
+    await request(app!.getHttpServer()).get('/bitacora-accesos').expect(401);
+    const acceso = await ingresar();
+    expect(acceso.status).toBe(201);
+    const respuesta = await request(app!.getHttpServer())
+      .get('/bitacora-accesos')
+      .query({ buscar: usuario.nombreUsuario, evento: 'inicio_exitoso', desde: '2026-12-08', hasta: '2026-12-08', pagina: 1, limite: 1 })
+      .auth(acceso.body.token as string, { type: 'bearer' })
+      .expect(200);
+    expect(respuesta.body.paginacion).toMatchObject({ pagina: 1, limite: 1, total: 1, totalPaginas: 1 });
+    expect(respuesta.body.registros).toHaveLength(1);
+    expect(respuesta.body.registros[0]).toMatchObject({
+      usuario: { id: usuario.id, nombreUsuario: usuario.nombreUsuario },
+      usuarioIntentado: usuario.nombreUsuario,
+      evento: 'inicio_exitoso',
+      navegador,
+    });
+    expect(respuesta.body.registros[0].fechaEvento).toBe(instante.toISOString());
+  });
 
   it('persiste tres fallos, bloquea 15 minutos exactos y registra ingreso y salida', async () => {
     for (const contador of [1, 2]) {

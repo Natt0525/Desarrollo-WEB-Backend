@@ -53,6 +53,19 @@ export function validateEnvironment(
     'DB_LOGGING',
     'false',
   );
+  validated.NODE_ENV = readString(validated.NODE_ENV, 'NODE_ENV', 'development');
+  if (!['development', 'test', 'production'].includes(validated.NODE_ENV as string)) {
+    throw new Error('NODE_ENV must be development, test or production.');
+  }
+  validated.BOOTSTRAP_TOKEN = readString(validated.BOOTSTRAP_TOKEN, 'BOOTSTRAP_TOKEN', '');
+  if (validated.BOOTSTRAP_TOKEN && (validated.BOOTSTRAP_TOKEN as string).length < 32) {
+    throw new Error('BOOTSTRAP_TOKEN must contain at least 32 characters when configured.');
+  }
+  validated.ALLOW_LOCAL_RECOVERY_CODE = readBoolean(
+    validated.ALLOW_LOCAL_RECOVERY_CODE,
+    'ALLOW_LOCAL_RECOVERY_CODE',
+    false,
+  );
   validated.TRUST_PROXY_HOPS = readNonNegativeInteger(validated.TRUST_PROXY_HOPS, 'TRUST_PROXY_HOPS', 0);
   validated.MAIL_ENABLED = readBoolean(validated.MAIL_ENABLED, 'MAIL_ENABLED', false);
   validated.MAIL_HOST = readString(validated.MAIL_HOST, 'MAIL_HOST', 'smtp.gmail.com');
@@ -63,6 +76,12 @@ export function validateEnvironment(
   validated.MAIL_FROM = readString(validated.MAIL_FROM, 'MAIL_FROM', '');
   if (validated.MAIL_ENABLED === 'true' && (!validated.MAIL_USER || !validated.MAIL_PASSWORD)) {
     throw new Error('MAIL_USER and MAIL_PASSWORD are required when MAIL_ENABLED is true.');
+  }
+  if (validated.NODE_ENV === 'production' && validated.ALLOW_LOCAL_RECOVERY_CODE === 'true') {
+    throw new Error('ALLOW_LOCAL_RECOVERY_CODE cannot be enabled in production.');
+  }
+  if (validated.NODE_ENV === 'production' && validated.MAIL_ENABLED !== 'true') {
+    throw new Error('MAIL_ENABLED must be true in production so account recovery remains available.');
   }
 
   return validated;

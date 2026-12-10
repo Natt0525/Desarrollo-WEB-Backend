@@ -86,7 +86,7 @@ describe('Límites de frecuencia de autenticación', () => {
     }
     await request(app.getHttpServer()).post('/autenticacion/login').set('X-Forwarded-For', '198.18.0.20').send(login).expect(429);
 
-    const configurar = { nombreUsuario: 'propietaria', correo: 'propietaria@example.test', contrasena: 'ClavePropietaria2026!' };
+    const configurar = { nombreUsuario: 'propietaria', correo: 'propietaria@example.test', contrasena: 'ClavePropietaria2026!', tokenConfiguracion: 'b'.repeat(32) };
     for (let intento = 1; intento <= 3; intento += 1) {
       await request(app.getHttpServer()).post('/autenticacion/configurar-propietario').set('X-Forwarded-For', `203.0.113.${intento}`).send(configurar).expect(201);
     }

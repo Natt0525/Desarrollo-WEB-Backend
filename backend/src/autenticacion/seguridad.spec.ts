@@ -1,4 +1,4 @@
-import { clasificarContrasena, derivarContrasena, verificarContrasena } from './seguridad.js';
+import { clasificarContrasena, derivarContrasena, tokensCoinciden, verificarContrasena } from './seguridad.js';
 
 describe('seguridad de contraseñas', () => {
   it('clasifica contraseñas sin guardar el valor original', async () => {
@@ -8,5 +8,10 @@ describe('seguridad de contraseñas', () => {
     expect(hash).not.toContain('TallerSeguro2026!');
     await expect(verificarContrasena('TallerSeguro2026!', hash)).resolves.toBe(true);
     await expect(verificarContrasena('Incorrecta2026!', hash)).resolves.toBe(false);
+  });
+
+  it('compara secretos mediante hashes de longitud constante', () => {
+    expect(tokensCoinciden('secreto-configuracion', 'secreto-configuracion')).toBe(true);
+    expect(tokensCoinciden('secreto-configuracion', 'otro-secreto')).toBe(false);
   });
 });

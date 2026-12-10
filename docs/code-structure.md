@@ -2,7 +2,7 @@
 
 ## Autenticación
 
-- `backend/src/autenticacion/`: usuarios, contraseñas, sesiones, CAPTCHA, recuperación, entrega de códigos por correo y permisos.
+- `backend/src/autenticacion/`: usuarios, contraseñas, sesiones, CAPTCHA, recuperación, entrega de códigos por correo, permisos y consulta administrativa de bitácora.
 - `backend/src/reportes/`: resumen mensual persistente y generación del reporte PDF.
 - `backend/database/migrations-es/004_autenticacion_sesiones.sql`: sesiones y desafíos CAPTCHA.
 - `backend/database/migrations-es/005_roles_editor_redactor.sql`: roles operativos y sus permisos limitados.
@@ -13,6 +13,8 @@ El proyecto separa la documentación, las referencias visuales, el frontend y el
 
 ## Frontend
 
+H-05 añade `backend/src/autenticacion/bitacora-accesos.controller.ts` para la consulta protegida y `frontend/src/features/admin/modulos/bitacora/` para su cliente HTTP, tipos, interfaz y estilos. La bitácora es de solo lectura y reutiliza la navegación y los estilos administrativos compartidos.
+
 `frontend/src/App.tsx` controla el cambio entre la portada pública, los catálogos públicos de celulares y pantallas, el acceso administrativo y el espacio de trabajo privado. Las vistas secundarias se cargan de forma diferida.
 
 - `assets/`: imágenes utilizadas por la interfaz, agrupadas por finalidad.
@@ -20,7 +22,7 @@ El proyecto separa la documentación, las referencias visuales, el frontend y el
 - `features/public/celulares/`: catálogo público, adaptador de API y estilos exclusivos de los celulares de medio uso.
 - `features/public/pantallas/`: catálogo público, adaptador de API y estilos exclusivos de las pantallas de repuesto.
 - `features/admin/acceso/`: autenticación, configuración inicial y recuperación de contraseña.
-- `features/admin/modulos/`: dominios administrativos agrupados en Celulares, Pantallas, Clientes, Técnicos, Ganancias, Reportes y Usuarios.
+- `features/admin/modulos/`: dominios administrativos agrupados en Celulares, Pantallas, Clientes, Órdenes, Técnicos, Ganancias, Reportes, Usuarios y Bitácora.
 - `features/admin/modulos/celulares/`: tipos, datos iniciales, campos y panel de celulares.
 - `features/admin/modulos/pantallas/`: tipos, datos iniciales, campos, estilos y panel de pantallas.
 - `features/admin/modulos/clientes/`: tipos, cliente de API, referencias de modelos y panel persistente de clientes.
@@ -28,6 +30,7 @@ El proyecto separa la documentación, las referencias visuales, el frontend y el
 - `features/admin/modulos/ganancias/`: planillas diarias, adaptador de API, tipos y estilos de ganancias.
 - `features/admin/modulos/reportes/`: indicadores mensuales, gráfico SVG accesible, tabla diaria y descarga PDF.
 - `features/admin/modulos/usuarios/`: creación, búsqueda y activación de cuentas con roles y permisos persistentes.
+- `features/admin/modulos/bitacora/`: consulta filtrable y paginada de los eventos de acceso.
 - `features/admin/compartido/`: navegación, formulario, formatos, cliente HTTP, campos compartidos de pago y comprobante de ventas.
 - `features/admin/compartido/estilos/`: estilos utilizados por varios módulos administrativos.
 - `features/shared/phone-explorer/`: motor visual 3D aislado, sin reglas del negocio.

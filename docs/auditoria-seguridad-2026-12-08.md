@@ -20,15 +20,23 @@ Se conserva el desafío aritmético propio, con identificador aleatorio, vencimi
 
 ### A-01 — Alta — Apropiación de la configuración inicial
 
+Estado posterior: corregido el 10 de diciembre de 2026.
+
 `POST /autenticacion/configurar-propietario` acepta la primera cuenta desde cualquier origen autorizado mientras la tabla de usuarios esté vacía. La comprobación `count() === 0` y la creación no son una única operación atómica. Si una instancia nueva queda expuesta antes de ser inicializada, un tercero podría crear la cuenta propietaria o dos solicitudes concurrentes podrían competir.
 
 Recomendación: exigir un token de bootstrap de un solo uso cargado por secreto de despliegue, limitar temporalmente el endpoint a una red administrativa y efectuar la creación dentro de una transacción/bloqueo. Deshabilitar definitivamente el bootstrap después del alta.
 
+Seguimiento: `BOOTSTRAP_TOKEN` es obligatorio para el alta, se compara sin depender del tiempo del texto original y no tiene valor por defecto. La transacción bloquea el rol propietario antes de comprobar la tabla de usuarios, por lo que solicitudes concurrentes crean exactamente una cuenta. Después del alta, la comprobación de usuarios deshabilita funcionalmente el endpoint.
+
 ### A-02 — Alta — Código de recuperación expuesto si el entorno no se declara como producción
+
+Estado posterior: corregido el 10 de diciembre de 2026.
 
 Cuando Gmail no está configurado, el backend devuelve el código de recuperación si `NODE_ENV !== 'production'`. Como `.env.example` no obliga a declarar `NODE_ENV`, un despliegue mal configurado podría comportarse como desarrollo y entregar el código en la respuesta.
 
 Recomendación: usar una variable explícita `ALLOW_LOCAL_RECOVERY_CODE=false`, con valor seguro por defecto, y permitirla únicamente en desarrollo. En producción, abortar el arranque si el correo requerido no está configurado.
+
+Seguimiento: `ALLOW_LOCAL_RECOVERY_CODE` vale `false` por defecto y solo permite devolver el código cuando se habilita explícitamente fuera de producción. El arranque rechaza la opción en producción y también rechaza producción sin correo habilitado. El consumo del código quedó además protegido con transacción y bloqueo de fila para impedir reutilización concurrente.
 
 ### A-03 — Alta — Endpoints sensibles sin limitación de frecuencia
 
@@ -66,7 +74,7 @@ Recomendación: unificar respuestas y tiempos observables, registrar el detalle 
 
 ## Orden recomendado antes de producción
 
-1. Resolver A-01, A-02 y A-03.
-2. Añadir cabeceras/CSP y reducir la información del health check.
-3. Diseñar la migración de Bearer en almacenamiento web a cookie segura.
+1. Añadir cabeceras/CSP y reducir la información del health check.
+2. Diseñar la migración de Bearer en almacenamiento web a cookie segura.
+3. Completar el límite distribuido de A-03 en ingress cuando existan varias réplicas.
 4. Ejecutar pruebas de abuso, autorización por rol, recuperación y sesión en el entorno de despliegue.

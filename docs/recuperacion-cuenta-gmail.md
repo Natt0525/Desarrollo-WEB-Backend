@@ -17,6 +17,9 @@ Google exige la verificación en dos pasos para crear contraseñas de aplicació
 Agregar al archivo local `backend/.env`:
 
 ```dotenv
+NODE_ENV=development
+BOOTSTRAP_TOKEN=secreto_aleatorio_de_32_o_mas_caracteres
+ALLOW_LOCAL_RECOVERY_CODE=false
 MAIL_ENABLED=true
 MAIL_HOST=smtp.gmail.com
 MAIL_PORT=465
@@ -25,6 +28,8 @@ MAIL_USER=cuenta@gmail.com
 MAIL_PASSWORD=contraseña_de_aplicacion_de_16_caracteres
 MAIL_FROM=cuenta@gmail.com
 ```
+
+`BOOTSTRAP_TOKEN` autoriza exclusivamente la creación de la primera cuenta propietaria. Debe generarse fuera del repositorio, tener al menos 32 caracteres y escribirse también en el campo **Secreto de configuración inicial** de la primera apertura. Una vez creada la cuenta, el endpoint rechaza nuevas configuraciones aunque el secreto siga presente.
 
 `backend/.env` permanece fuera de Git. `backend/.env.example` contiene únicamente valores de muestra.
 
@@ -41,7 +46,9 @@ Después de guardar las variables, reiniciar el backend. Si `MAIL_ENABLED=true` 
 5. Copiar el código, definir una contraseña nueva e ingresar nuevamente.
 6. Confirmar que las sesiones anteriores hayan sido revocadas.
 
-La respuesta de la API siempre es genérica para no revelar si un usuario o correo existe. Durante el desarrollo, cuando Gmail no está habilitado, el código se devuelve localmente para poder probar el recorrido. En producción nunca se expone el código en la respuesta.
+La respuesta de la API siempre es genérica para no revelar si un usuario o correo existe. El código local está desactivado por defecto. Para probar sin Gmail se debe establecer conscientemente `ALLOW_LOCAL_RECOVERY_CODE=true` y mantener `NODE_ENV=development` o `test`. En producción esa combinación impide que el backend arranque y el correo debe estar habilitado.
+
+El consumo del código se realiza dentro de una transacción con bloqueo: contraseña, uso del token, revocación de sesiones y bitácora se confirman juntos. Dos solicitudes simultáneas no pueden reutilizar el mismo código.
 
 ## Verificación local confirmada
 

@@ -27,3 +27,9 @@ export async function verificarContrasena(valor: string, almacenada: string) {
 
 export const generarToken = () => randomBytes(32).toString('base64url');
 export const hashToken = (valor: string) => createHash('sha256').update(valor).digest('hex');
+
+export function tokensCoinciden(recibido: string, esperado: string) {
+  const hashRecibido = Buffer.from(hashToken(recibido), 'hex');
+  const hashEsperado = Buffer.from(hashToken(esperado), 'hex');
+  return timingSafeEqual(hashRecibido, hashEsperado);
+}

@@ -1,5 +1,13 @@
 # Mapa del proyecto
 
+## Bitácora administrativa
+
+- Endpoint: `GET /bitacora-accesos`, en `backend/src/autenticacion/bitacora-accesos.controller.ts`.
+- Consulta y paginación: `backend/src/autenticacion/autenticacion.service.ts`.
+- Pantalla: `frontend/src/features/admin/modulos/bitacora/`.
+- Acceso: permiso `administracion.gestionar`; no es una vista pública.
+- Navegación: noveno módulo del panel, compartido mediante `permisosModulos.ts` y `NavegacionAdmin.tsx`.
+
 ## Acceso administrativo
 
 - Backend: `backend/src/autenticacion/`
