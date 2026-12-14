@@ -2,11 +2,11 @@
 
 Repositorio de código: [Natt0525/Desarrollo-WEB-Backend](https://github.com/Natt0525/Desarrollo-WEB-Backend)
 
-La aplicación web todavía no tiene una dirección pública de despliegue. Su preparación con Docker y Kubernetes permanece registrada en el [plan de implementación](docs/implementation-plan.md#etapa-4-entrega-y-despliegue).
+La aplicación web todavía no tiene una dirección pública de despliegue. El repositorio incluye la aplicación React, la API NestJS y la configuración de base de datos.
 
 ## Retomar el proyecto
 
-Leer primero [el punto de retomada](docs/progress.md) para conocer el estado guardado y después [el orden de tareas pendientes](docs/implementation-plan.md#orden-para-retomar).
+Para trabajar localmente, inicie la base de datos y después ejecute el backend y el frontend.
 
 1. Iniciar el servicio MySQL de XAMPP.
 2. En una terminal ubicada en `backend/`, ejecutar `npm.cmd run start:dev`.
@@ -29,7 +29,6 @@ proyectos celus/
 │   ├── source-documents/    Documentos originales recibidos
 │   ├── test-evidence/       Capturas y evidencias de revisión
 │   └── visual-style/        Referencias de estilo, color y composición
-└── AGENTS.md                Reglas de trabajo del repositorio
 ```
 
 ## Frontend
@@ -54,7 +53,7 @@ features/
 
 `frontend/src/App.tsx` coordina la portada, el login y el panel privado. Los estilos generales están en `frontend/src/styles/`. Los recursos visuales consumidos por la aplicación permanecen en `frontend/src/assets/`. Las capturas de validación están en `frontend/design-previews/` y las utilidades de revisión en `frontend/scripts/`.
 
-La estructura técnica está documentada en `docs/code-structure.md`. El mapa práctico para encontrar cada módulo y saber qué archivo modificar está en `docs/project-map.md`. La guía visual general está en `docs/guia-mantenimiento.pdf`. La guía específica para mantener la portada y los catálogos está en `docs/guia-parte-publica.pdf`. Ambas conservan su fuente editable HTML en `docs/`.
+La guía visual general está en `docs/guia-mantenimiento.pdf`. La guía específica para mantener la portada y los catálogos está en `docs/guia-parte-publica.pdf`. Ambas conservan su fuente editable HTML en `docs/`.
 
 ## Comandos de validación
 

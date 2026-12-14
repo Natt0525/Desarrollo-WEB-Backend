@@ -20,6 +20,15 @@ pnpm-debug.log*
 *.tmp
 *.temp
 backend/storage/
+respaldos/
+
+# Internal project coordination (kept locally, not published)
+AGENTS.md
+**/AGENTS.md
+docs/progress.md
+docs/implementation-plan.md
+docs/code-structure.md
+docs/project-map.md
 
 # Editors and operating systems
 .vscode/
