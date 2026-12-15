@@ -11,7 +11,7 @@ FROM node:24-bookworm-slim AS produccion
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=dependencias /app/node_modules ./node_modules
 COPY --from=compilacion /app/dist ./dist
 RUN mkdir -p storage/public storage/private/ordenes && chown -R node:node /app
 USER node
