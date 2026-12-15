@@ -1,6 +1,6 @@
 # Base de datos en español
 
-Este documento identifica la función de las tablas preparadas para `bdtecnico2`.
+Este documento identifica la función de las tablas preparadas para `bdtecnico4`, la única base activa del proyecto.
 
 ## Seguridad y usuarios
 
@@ -46,7 +46,7 @@ Este documento identifica la función de las tablas preparadas para `bdtecnico2`
 | `pagos_venta` | Pagos asociados a una venta. |
 | `movimientos_inventario` | Historial de entradas, ventas, devoluciones y correcciones. |
 
-El archivo ejecutable es `backend/database/migrations-es/001_esquema_inicial.sql`. Se aplicó en `bdtecnico2` y no modifica ni elimina `bdtecnico`.
+El esquema versionado comienza en `backend/database/migrations/001_esquema_inicial.sql`. Las cinco migraciones de esa carpeta están en español y se aplican en orden sobre una base vacía. Los archivos no seleccionan una base por nombre; el entorno local y el despliegue usan `bdtecnico4`.
 
 ## Migración 003
 

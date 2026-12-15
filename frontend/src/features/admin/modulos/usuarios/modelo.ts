@@ -15,6 +15,7 @@ export type DatosUsuario = {
   correo: string | null
   contrasena: string
   rol: RolUsuario
+  tecnicoCodigo?: string
 }
 
 export const rolesUsuario: Array<{ id: RolUsuario; nombre: string; descripcion: string }> = [

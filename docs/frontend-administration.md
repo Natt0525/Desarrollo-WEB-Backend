@@ -1,6 +1,6 @@
 # Panel administrativo frontend
 
-El panel privado de ZION TECH incluye los módulos Celulares, Pantallas, Clientes, Técnicos, Ganancias, Reportes y Usuarios. Todos utilizan la API NestJS y `bdtecnico2`.
+El panel privado de ZION TECH incluye los módulos Celulares, Pantallas, Clientes, Técnicos, Ganancias, Reportes y Usuarios. Todos utilizan la API NestJS y la base activa `bdtecnico4`.
 
 ## Acceso local
 

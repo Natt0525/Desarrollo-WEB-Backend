@@ -46,6 +46,13 @@ function IconoModulo({ modulo }: { modulo: ModuloAdmin }) {
     </svg>
   )
 
+  if (modulo === 'mis-trabajos') return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5" />
+      <path d="M8 4V2h8v2" />
+    </svg>
+  )
+
   if (modulo === 'ordenes') return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M7 3h10v4H7zM5 5H3v16h18V5h-2M7 12h10M7 16h7" />

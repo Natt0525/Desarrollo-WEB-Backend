@@ -55,10 +55,7 @@ describe('Autenticación HTTP con transacciones reales', () => {
     console.info(`Base aislada de autenticación: ${basePrueba}`);
     await conexion.query(`USE \`${basePrueba}\``);
     for (const archivo of ['001_esquema_inicial.sql', '004_autenticacion_sesiones.sql']) {
-      const original = await readFile(new URL(`../database/migrations-es/${archivo}`, import.meta.url), 'utf8');
-      // El USE histórico está fijado a la base de desarrollo: retirarlo es obligatorio.
-      expect(original.match(/^USE bdtecnico2;\r?$/gm)).toHaveLength(1);
-      const sql = original.replace(/^USE bdtecnico2;\r?$/gm, '');
+      const sql = await readFile(new URL(`../database/migrations/${archivo}`, import.meta.url), 'utf8');
       expect(sql).not.toMatch(/^\s*(USE|CREATE DATABASE|DROP DATABASE)\b/im);
       const [filas] = await conexion.query('SELECT DATABASE() AS nombre');
       expect((filas as { nombre: string }[])[0].nombre).toBe(basePrueba);

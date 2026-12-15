@@ -167,7 +167,7 @@ export default function ClientesPanel({
       <main className="sales-shell clients-shell">
         <NavegacionAdmin activo="clientes" alCambiar={alCambiarModulo} alSalir={alSalir} iconosSvg />
         <section className="sales-workspace clients-workspace">
-          <header className="sales-topbar clients-topbar"><div><h1>Clientes</h1><span>Datos persistentes de bdtecnico2</span></div><button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button></header>
+          <header className="sales-topbar clients-topbar"><div><h1>Clientes</h1><span>Datos persistentes de bdtecnico4</span></div><button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button></header>
           <div className="clients-empty" role={errorCarga ? "alert" : "status"}>
             <b>{cargando ? "Cargando clientes…" : "No se pudo conectar con la API."}</b>
             {errorCarga && <><span>{errorCarga}</span><button type="button" onClick={() => window.location.reload()}>Reintentar</button></>}

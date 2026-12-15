@@ -8,10 +8,12 @@ import '../../compartido/estilos/registros.css'
 import './usuarios.css'
 import { cambiarEstadoUsuario, listarUsuarios, registrarUsuario } from './apiUsuarios'
 import { rolesUsuario, type DatosUsuario, type RolUsuario, type UsuarioAdmin } from './modelo'
+import { listarTecnicos } from '../tecnicos/apiTecnicos'
+import type { Tecnico } from '../tecnicos/modelo'
 
 type Propiedades = { alCambiarModulo: (modulo: ModuloAdmin) => void; alSalir: () => void }
 type Filtro = 'Activos' | 'Inactivos' | 'Todos'
-type Errores = Partial<Record<'nombreUsuario' | 'correo' | 'contrasena' | 'rol', string>>
+type Errores = Partial<Record<'nombreUsuario' | 'correo' | 'contrasena' | 'rol' | 'tecnicoCodigo', string>>
 
 const etiquetaRol = (rol: RolUsuario) => rolesUsuario.find((item) => item.id === rol)?.nombre ?? rol
 
@@ -26,6 +28,8 @@ export default function UsuariosPanel({ alCambiarModulo, alSalir }: Propiedades)
   const [errorOperacion, setErrorOperacion] = useState('')
   const [errores, setErrores] = useState<Errores>({})
   const [aviso, setAviso] = useState('')
+  const [tecnicos, setTecnicos] = useState<Tecnico[]>([])
+  const [rolSeleccionado, setRolSeleccionado] = useState<RolUsuario>('editor')
   const primerCampoRef = useRef<HTMLInputElement>(null)
   const usuarioActual = obtenerUsuarioSesion()
 
@@ -35,6 +39,12 @@ export default function UsuariosPanel({ alCambiarModulo, alSalir }: Propiedades)
       .then((registros) => { if (vigente) setUsuarios(registros) })
       .catch((motivo) => { if (vigente) setErrorCarga(motivo instanceof Error ? motivo.message : 'No se pudieron cargar los usuarios.') })
       .finally(() => { if (vigente) setCargando(false) })
+    return () => { vigente = false }
+  }, [])
+
+  useEffect(() => {
+    let vigente = true
+    listarTecnicos().then((registros) => { if (vigente) setTecnicos(registros) }).catch(() => undefined)
     return () => { vigente = false }
   }, [])
 
@@ -69,18 +79,20 @@ export default function UsuariosPanel({ alCambiarModulo, alSalir }: Propiedades)
     const correo = String(datos.get('correo') ?? '').trim()
     const contrasena = String(datos.get('contrasena') ?? '')
     const rol = String(datos.get('rol') ?? '') as RolUsuario
+    const tecnicoCodigo = String(datos.get('tecnicoCodigo') ?? '')
     const nuevosErrores: Errores = {}
     if (!/^[a-zA-Z0-9._-]{3,80}$/.test(nombreUsuario)) nuevosErrores.nombreUsuario = 'Usa de 3 a 80 letras, números, puntos, guiones o guion bajo.'
     if (correo && !/^\S+@\S+\.\S+$/.test(correo)) nuevosErrores.correo = 'Escribe un correo válido.'
     const errorContrasena = validarContrasena(contrasena)
     if (errorContrasena) nuevosErrores.contrasena = errorContrasena
     if (!rolesUsuario.some((item) => item.id === rol)) nuevosErrores.rol = 'Selecciona un rol válido.'
+    if (rol === 'tecnico' && !tecnicos.some((tecnico) => tecnico.codigo === tecnicoCodigo && tecnico.activo && !tecnico.usuarioId)) nuevosErrores.tecnicoCodigo = 'Selecciona una ficha técnica disponible.'
     if (Object.keys(nuevosErrores).length) {
       setErrores(nuevosErrores)
       requestAnimationFrame(() => formulario.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
-    const payload: DatosUsuario = { nombreUsuario, correo: correo || null, contrasena, rol }
+    const payload: DatosUsuario = { nombreUsuario, correo: correo || null, contrasena, rol, ...(rol === 'tecnico' ? { tecnicoCodigo } : {}) }
     setGuardando(true)
     setErrorOperacion('')
     try {
@@ -105,6 +117,7 @@ export default function UsuariosPanel({ alCambiarModulo, alSalir }: Propiedades)
   }
 
   const activos = usuarios.filter((usuario) => usuario.activo).length
+  const fichasDisponibles = tecnicos.filter((tecnico) => tecnico.activo && !tecnico.usuarioId)
   if (cargando || errorCarga) return (
     <main className="sales-shell clients-shell users-shell">
       <NavegacionAdmin activo="usuarios" alCambiar={alCambiarModulo} alSalir={alSalir} iconosSvg />
@@ -121,7 +134,7 @@ export default function UsuariosPanel({ alCambiarModulo, alSalir }: Propiedades)
       <section className="sales-workspace clients-workspace">
         <header className="sales-topbar clients-topbar">
           <div><h1>Usuarios</h1><span>{activos} cuentas activas · acceso protegido por roles</span></div>
-          <div className="sales-top-actions"><button type="button" onClick={() => setFormularioAbierto(true)}>+ Crear usuario</button><button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button></div>
+          <div className="sales-top-actions"><button type="button" onClick={() => { setRolSeleccionado('editor'); setFormularioAbierto(true) }}>+ Crear usuario</button><button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button></div>
         </header>
         <div className="inventory-toolbar clients-toolbar">
           <label className="inventory-search"><span>Buscar</span><input value={busqueda} onChange={(evento) => setBusqueda(evento.target.value)} placeholder="Usuario, correo o rol" /></label>
@@ -153,7 +166,8 @@ export default function UsuariosPanel({ alCambiarModulo, alSalir }: Propiedades)
             <label><span>Nombre de usuario *</span><input ref={primerCampoRef} name="nombreUsuario" autoComplete="off" aria-invalid={Boolean(errores.nombreUsuario)} aria-describedby={errores.nombreUsuario ? 'user-name-error' : undefined} />{errores.nombreUsuario && <small id="user-name-error">{errores.nombreUsuario}</small>}</label>
             <label><span>Correo para recuperación</span><input name="correo" type="email" autoComplete="email" aria-invalid={Boolean(errores.correo)} aria-describedby={errores.correo ? 'user-email-error' : 'user-email-help'} />{errores.correo ? <small id="user-email-error">{errores.correo}</small> : <p className="client-field-help" id="user-email-help">Necesario para recuperar la cuenta mediante Gmail.</p>}</label>
             <CampoContrasenaNueva nombre="contrasena" etiqueta="Contraseña temporal *" error={errores.contrasena} />
-            <label><span>Rol *</span><select name="rol" defaultValue="editor" aria-invalid={Boolean(errores.rol)}>{rolesUsuario.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre} — {rol.descripcion}</option>)}</select>{errores.rol && <small>{errores.rol}</small>}</label>
+            <label><span>Rol *</span><select name="rol" value={rolSeleccionado} onChange={(evento) => setRolSeleccionado(evento.target.value as RolUsuario)} aria-invalid={Boolean(errores.rol)}>{rolesUsuario.map((rol) => <option key={rol.id} value={rol.id}>{rol.nombre} — {rol.descripcion}</option>)}</select>{errores.rol && <small>{errores.rol}</small>}</label>
+            {rolSeleccionado === 'tecnico' && <label><span>Ficha técnica *</span><select name="tecnicoCodigo" defaultValue="" aria-invalid={Boolean(errores.tecnicoCodigo)} aria-describedby={errores.tecnicoCodigo ? 'user-technician-error' : 'user-technician-help'}><option value="" disabled>{fichasDisponibles.length ? 'Selecciona la ficha del técnico' : 'No hay fichas técnicas disponibles'}</option>{fichasDisponibles.map((tecnico) => <option key={tecnico.codigo} value={tecnico.codigo}>{tecnico.nombre} · {tecnico.codigo} · {tecnico.especialidad}</option>)}</select>{errores.tecnicoCodigo ? <small id="user-technician-error">{errores.tecnicoCodigo}</small> : <p className="client-field-help" id="user-technician-help">La cuenta verá únicamente los trabajos asignados a esta ficha.</p>}</label>}
             <aside className="user-security-note"><b>Importante</b><p>Propietario tiene control total. Para el trabajo diario, usa Editor o Redactor.</p></aside>
             <div className="client-form-actions"><button type="button" onClick={cerrarFormulario}>Cancelar</button><button type="submit" disabled={guardando}>{guardando ? 'Creando...' : 'Crear usuario'}</button></div>
           </form>

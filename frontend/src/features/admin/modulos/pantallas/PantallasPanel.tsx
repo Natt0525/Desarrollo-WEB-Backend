@@ -360,7 +360,7 @@ export default function PantallasPanel({ alCambiarModulo, alSalir }: Propiedades
         <NavegacionAdmin activo="pantallas" alCambiar={alCambiarModulo} alSalir={alSalir} iconosSvg />
         <section className="sales-workspace screen-workspace">
           <header className="sales-topbar">
-            <div><h1>Inventario de pantallas</h1><span>Datos persistentes de bdtecnico2</span></div>
+            <div><h1>Inventario de pantallas</h1><span>Datos persistentes de bdtecnico4</span></div>
             <div className="sales-top-actions">
               {!cargando && !errorCarga && <button type="button" onClick={() => setRegistrando(true)}>+ Registrar pantalla</button>}
               <button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button>

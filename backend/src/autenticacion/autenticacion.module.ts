@@ -10,11 +10,12 @@ import { AutenticacionService } from './autenticacion.service.js';
 import { CorreoRecuperacionService } from './correo-recuperacion.service.js';
 import { LimiteFrecuenciaGuard } from './limite-frecuencia.guard.js';
 import { BitacoraAccesosController } from './bitacora-accesos.controller.js';
+import { Tecnico } from '../tecnicos/tecnico.entity.js';
 
 @Module({
   imports: [
     ConfigModule,
-    TypeOrmModule.forFeature([Usuario, Rol, Permiso, SesionUsuario, DesafioCaptcha, TokenRestablecimiento, RegistroAcceso]),
+    TypeOrmModule.forFeature([Usuario, Rol, Permiso, SesionUsuario, DesafioCaptcha, TokenRestablecimiento, RegistroAcceso, Tecnico]),
     ThrottlerModule.forRoot([
       { name: 'ip', limit: 1_000, ttl: minutes(15) },
       { name: 'cuenta', limit: 1_000, ttl: minutes(15) },

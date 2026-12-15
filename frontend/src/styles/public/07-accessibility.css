@@ -263,8 +263,7 @@ footer p {
     padding: 0;
     justify-content: center;
   }
-  .admin-entry span,
-  .header-action svg {
+  .admin-entry span {
     display: none;
   }
 }

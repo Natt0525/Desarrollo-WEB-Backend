@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavegacionAdmin } from '../../compartido/NavegacionAdmin'
 import type { ModuloAdmin } from '../../compartido/tipos'
 import '../../compartido/estilos/registros.css'
@@ -67,7 +67,24 @@ export default function ReportesPanel({ alCambiarModulo, alSalir }: Propiedades)
   const [reporte, setReporte] = useState<ResumenReporte | null>(null)
   const [cargando, setCargando] = useState(true)
   const [descargando, setDescargando] = useState(false)
+  const [visorPdfAbierto, setVisorPdfAbierto] = useState(false)
+  const [urlPdf, setUrlPdf] = useState('')
   const [error, setError] = useState('')
+  const botonCerrarVisorRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => () => {
+    if (urlPdf) URL.revokeObjectURL(urlPdf)
+  }, [urlPdf])
+
+  useEffect(() => {
+    if (!visorPdfAbierto) return
+    botonCerrarVisorRef.current?.focus()
+    const cerrarConEscape = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') cerrarVisorPdf()
+    }
+    window.addEventListener('keydown', cerrarConEscape)
+    return () => window.removeEventListener('keydown', cerrarConEscape)
+  }, [visorPdfAbierto])
 
   useEffect(() => {
     let vigente = true
@@ -85,16 +102,26 @@ export default function ReportesPanel({ alCambiarModulo, alSalir }: Propiedades)
     ['Resultado neto', reporte.totales.resultadoNeto, `${reporte.totales.operaciones} operaciones`],
   ] as const : [], [reporte])
 
-  async function descargarPdf() {
+  async function abrirVisorPdf() {
     setDescargando(true); setError('')
     try {
       const archivo = await descargarReporteMensual(mes)
       const url = URL.createObjectURL(archivo)
-      const enlace = document.createElement('a')
-      enlace.href = url; enlace.download = `zion-tech-reporte-${mes}.pdf`; enlace.click()
-      URL.revokeObjectURL(url)
-    } catch (motivo) { setError(motivo instanceof Error ? motivo.message : 'No se pudo descargar el PDF.') }
+      setUrlPdf((anterior) => {
+        if (anterior) URL.revokeObjectURL(anterior)
+        return url
+      })
+      setVisorPdfAbierto(true)
+    } catch (motivo) { setError(motivo instanceof Error ? motivo.message : 'No se pudo generar el PDF.') }
     finally { setDescargando(false) }
+  }
+
+  function cerrarVisorPdf() { setVisorPdfAbierto(false) }
+
+  function descargarPdf() {
+    if (!urlPdf) return
+    const enlace = document.createElement('a')
+    enlace.href = urlPdf; enlace.download = `zion-tech-reporte-${mes}.pdf`; enlace.click()
   }
 
   return (
@@ -103,7 +130,7 @@ export default function ReportesPanel({ alCambiarModulo, alSalir }: Propiedades)
       <section className="sales-workspace clients-workspace">
         <header className="sales-topbar clients-topbar">
           <div><h1>Reportes</h1><span>Resultados mensuales de reparaciones y ventas</span></div>
-          <div className="sales-top-actions"><button type="button" onClick={descargarPdf} disabled={cargando || descargando || !reporte}>{descargando ? 'Generando PDF…' : 'Descargar PDF'}</button><button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button></div>
+          <div className="sales-top-actions"><button type="button" onClick={abrirVisorPdf} disabled={cargando || descargando || !reporte}>{descargando ? 'Generando PDF…' : 'Ver PDF'}</button><button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button></div>
         </header>
 
         <div className="reports-toolbar">
@@ -132,6 +159,21 @@ export default function ReportesPanel({ alCambiarModulo, alSalir }: Propiedades)
           {reporte.serieDiaria.length > 0 && <details className="report-table-details"><summary>Ver detalle diario en tabla</summary><div className="report-table-scroll"><table><caption className="sr-only">Detalle diario del reporte de {nombreMes(mes)}</caption><thead><tr><th scope="col">Fecha</th><th scope="col">Operaciones</th><th scope="col">Ingresos</th><th scope="col">Costos</th><th scope="col">Comisiones</th><th scope="col">Resultado neto</th></tr></thead><tbody>{reporte.serieDiaria.map((punto) => <tr key={punto.fecha}><th scope="row">{diaCorto(punto.fecha)}</th><td>{punto.operaciones}</td><td>Bs {moneda.format(punto.ingresos)}</td><td>Bs {moneda.format(punto.costos)}</td><td>Bs {moneda.format(punto.comisiones)}</td><td className={punto.resultado < 0 ? 'negative' : ''}>Bs {moneda.format(punto.resultado)}</td></tr>)}</tbody></table></div></details>}
         </>}
       </section>
+      {visorPdfAbierto && urlPdf && <div className="report-pdf-layer" role="dialog" aria-modal="true" aria-labelledby="report-pdf-title">
+        <button className="report-pdf-backdrop" type="button" onClick={cerrarVisorPdf} aria-label="Cerrar visor de PDF" />
+        <section className="report-pdf-dialog">
+          <header>
+            <div><span>Reporte mensual</span><h2 id="report-pdf-title">{nombreMes(mes)}</h2></div>
+            <button ref={botonCerrarVisorRef} type="button" onClick={cerrarVisorPdf} aria-label="Cerrar visor de PDF">×</button>
+          </header>
+          <iframe title={`Reporte mensual de ${nombreMes(mes)}`} src={urlPdf} />
+          <footer>
+            <button type="button" className="report-pdf-download" onClick={descargarPdf}>Descargar PDF</button>
+            <a href={urlPdf} target="_blank" rel="noreferrer">Abrir en otra pestaña</a>
+            <button type="button" onClick={cerrarVisorPdf}>Cerrar</button>
+          </footer>
+        </section>
+      </div>}
     </main>
   )
 }

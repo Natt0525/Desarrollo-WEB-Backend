@@ -18,7 +18,7 @@ Las pruebas usan IP reenviadas únicamente después de configurar un proxy de co
 
 Desde `backend/`, ejecutar `npm.cmd run test:auth:integration`. El servidor MySQL/MariaDB debe estar iniciado; no es necesario iniciar la API por separado. La prueba carga las variables de conexión del entorno o `.env`, crea su propia aplicación NestJS y verifica `GET /health/database`.
 
-La cuenta de base de datos de pruebas necesita permisos para crear y eliminar una base y crear un trigger de prueba. Cada ejecución crea exclusivamente `zion_auth_test_<16 caracteres hexadecimales>`, aplica las migraciones SQL 001 y 004 allí y la elimina al finalizar. Se retira y comprueba el `USE bdtecnico2` histórico antes de ejecutar esas migraciones; no se aplica el esquema inicial sobre la base de desarrollo. `synchronize` permanece deshabilitado y el servicio de correo se sustituye para evitar envíos.
+La cuenta de base de datos de pruebas necesita permisos para crear y eliminar una base y crear un trigger de prueba. Cada ejecución crea exclusivamente `zion_auth_test_<16 caracteres hexadecimales>`, aplica allí las migraciones españolas 001 y 004 desde `backend/database/migrations/` y la elimina al finalizar. Los SQL no contienen `USE`, `CREATE DATABASE` ni `DROP DATABASE`, por lo que nunca cambian de la base temporal seleccionada. No se aplica el esquema inicial sobre `bdtecnico4`. `synchronize` permanece deshabilitado y el servicio de correo se sustituye para evitar envíos.
 
 Los 14 casos verifican:
 
@@ -83,10 +83,10 @@ Los escenarios actuales cubren los catálogos públicos, los módulos administra
 
 ## Conexión del backend
 
-1. Iniciar la base de datos local y confirmar que `bdtecnico2` contiene la migración `001`.
+1. Iniciar la base de datos local y confirmar que `bdtecnico4` contiene la migración `001`.
 2. Iniciar NestJS con las variables locales de conexión.
 3. Consultar `GET /health/database`.
-4. Confirmar una respuesta `200` con estado `ok` y base `bdtecnico2`.
+4. Confirmar una respuesta `200` con estado `ok` y base `bdtecnico4`.
 5. Confirmar que el backend no usa `synchronize: true` ni incluye contraseñas en archivos versionados.
 
 ## Autenticación administrativa

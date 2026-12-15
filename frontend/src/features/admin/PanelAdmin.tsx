@@ -6,8 +6,8 @@ import TecnicosPanel from './modulos/tecnicos'
 import GananciasPanel from './modulos/ganancias'
 import ReportesPanel from './modulos/reportes'
 import UsuariosPanel from './modulos/usuarios'
-import OrdenesPanel from './modulos/ordenes'
 import BitacoraPanel from './modulos/bitacora'
+import MisTrabajosPanel from './modulos/mis-trabajos'
 import { obtenerModulosPermitidos } from './compartido/permisosModulos'
 import type { ModuloAdmin } from './compartido/tipos'
 
@@ -28,8 +28,8 @@ export default function PanelAdmin({ alSalir }: Propiedades) {
     return <TecnicosPanel alCambiarModulo={setModulo} alSalir={alSalir} />
   }
 
-  if (modulo === 'ordenes') {
-    return <OrdenesPanel alCambiarModulo={setModulo} alSalir={alSalir} />
+  if (modulo === 'mis-trabajos') {
+    return <MisTrabajosPanel alCambiarModulo={setModulo} alSalir={alSalir} />
   }
 
   if (modulo === 'ganancias') {

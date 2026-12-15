@@ -21,6 +21,10 @@ pnpm-debug.log*
 *.temp
 backend/storage/
 respaldos/
+/respaldo-xampp-*/
+
+# Capturas locales usadas durante la configuracion (pueden mostrar credenciales)
+/*.png
 
 # Internal project coordination (kept locally, not published)
 AGENTS.md

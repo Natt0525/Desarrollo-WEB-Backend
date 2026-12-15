@@ -34,3 +34,10 @@ export class OrdenesController {
     return new StreamableFile(foto.contenido);
   }
 }
+
+@Controller('mis-trabajos')
+@Permisos('trabajos_asignados.ver')
+export class MisTrabajosController {
+  constructor(private readonly ordenes: OrdenesService) {}
+  @Get() listar(@Req() solicitud: SolicitudAutenticada) { return this.ordenes.listarAsignados(solicitud.autenticacion!.usuario.id); }
+}

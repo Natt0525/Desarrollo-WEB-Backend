@@ -91,7 +91,7 @@ El módulo Técnicos demuestra el ciclo completo:
 
 La entidad usa `@DeleteDateColumn`, el listado puede incluir inactivos con `withDeleted()` y el servicio no elimina físicamente la fila. El mismo patrón existe en Usuarios, Clientes y Celulares.
 
-Evidencia: `backend/src/tecnicos/tecnicos.controller.ts:21`, `tecnicos.service.ts:19`, `tecnicos.service.ts:90`, `tecnico.entity.ts:69`, `backend/database/migrations-es/001_esquema_inicial.sql:106` y `TecnicosPanel.tsx`.
+Evidencia: `backend/src/tecnicos/tecnicos.controller.ts:21`, `tecnicos.service.ts:19`, `tecnicos.service.ts:90`, `tecnico.entity.ts:69`, `backend/database/migrations/001_esquema_inicial.sql:106` y `TecnicosPanel.tsx`.
 
 ### R-04. Frontend en React
 
@@ -150,7 +150,7 @@ El backend clasifica cada contraseña como `debil`, `intermedia` o `fuerte`. Rec
 
 No se guarda la contraseña original. Aunque el enunciado diga “encriptada”, el mecanismo correcto es un hash derivado, salado y no reversible; `scrypt` satisface mejor el objetivo que cifrar y poder descifrar.
 
-Evidencia: `backend/src/autenticacion/seguridad.ts:6`, `autenticacion.service.ts:76`, `autenticacion.entities.ts:37`, `seguridad.spec.ts` y `backend/database/migrations-es/001_esquema_inicial.sql:34`.
+Evidencia: `backend/src/autenticacion/seguridad.ts:6`, `autenticacion.service.ts:76`, `autenticacion.entities.ts:37`, `seguridad.spec.ts` y `backend/database/migrations/001_esquema_inicial.sql:34`.
 
 Brecha: la interfaz valida composición y el backend devuelve `fortalezaContrasena`, pero el formulario no muestra en tiempo real “Débil / Intermedia / Fuerte”. Un evaluador puede interpretar que falta la clasificación visible.
 
@@ -162,7 +162,7 @@ Acción: compartir una clasificación equivalente en frontend, mostrar un medido
 
 El acceso contiene login con usuario o correo, CAPTCHA matemático de suma, desafío de uso único, respuesta almacenada como hash, vencimiento de cinco minutos, sesiones opacas revocables, roles, permisos y un guard backend que comprueba Bearer y permisos. La navegación se filtra en frontend, sin reemplazar el control del servidor.
 
-Evidencia: `backend/src/autenticacion/autenticacion.controller.ts:13`, `autenticacion.service.ts:57`, `autenticacion.service.ts:121`, `autenticacion.service.ts:256`, `autenticacion.guard.ts`, `backend/database/migrations-es/004_autenticacion_sesiones.sql` y `frontend/src/features/admin/acceso/AccesoAdmin.tsx`.
+Evidencia: `backend/src/autenticacion/autenticacion.controller.ts:13`, `autenticacion.service.ts:57`, `autenticacion.service.ts:121`, `autenticacion.service.ts:256`, `autenticacion.guard.ts`, `backend/database/migrations/004_autenticacion_sesiones.sql` y `frontend/src/features/admin/acceso/AccesoAdmin.tsx`.
 
 Riesgo: falta limitación de frecuencia por IP/ruta. CAPTCHA y bloqueo de cuenta no reemplazan un rate limit para `login`, `captcha` y `recuperacion`.
 
@@ -199,7 +199,7 @@ Condición: producción debe definir correctamente `NODE_ENV=production` y `MAIL
 
 `registros_acceso` contiene `usuario_id`, `usuario_intentado`, evento, `direccion_ip`, `navegador` y `fecha_evento` con `CURRENT_TIMESTAMP(3)`. Se registran `inicio_exitoso`, `inicio_fallido`, `cierre_sesion`, `bloqueo`, `recuperacion_solicitada` y `recuperacion_completada`. La IP se toma de Express y el browser de `User-Agent`.
 
-Evidencia: `backend/database/migrations-es/001_esquema_inicial.sql:76`, `backend/src/autenticacion/autenticacion.entities.ts:87`, `autenticacion.types.ts:8`, el método `registrar` de `autenticacion.service.ts` y `autenticacion.service.ts:173`.
+Evidencia: `backend/database/migrations/001_esquema_inicial.sql:76`, `backend/src/autenticacion/autenticacion.entities.ts:87`, `autenticacion.types.ts:8`, el método `registrar` de `autenticacion.service.ts` y `autenticacion.service.ts:173`.
 
 Brechas:
 

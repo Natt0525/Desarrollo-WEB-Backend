@@ -13,6 +13,7 @@ describe('validateEnvironment', () => {
     expect(result.DB_PORT).toBe(3306);
     expect(result.DB_PASSWORD).toBe('');
     expect(result.DB_LOGGING).toBe('false');
+    expect(result.DB_SSL).toBe('false');
     expect(result.NODE_ENV).toBe('development');
     expect(result.BOOTSTRAP_TOKEN).toBe('');
     expect(result.ALLOW_LOCAL_RECOVERY_CODE).toBe('false');
@@ -21,6 +22,7 @@ describe('validateEnvironment', () => {
     expect(result.MAIL_HOST).toBe('smtp.gmail.com');
     expect(result.MAIL_PORT).toBe(465);
     expect(result.MAIL_SECURE).toBe('true');
+    expect(result.STORAGE_PROVIDER).toBe('local');
   });
 
   it('rejects an incomplete database configuration', () => {
@@ -87,5 +89,22 @@ describe('validateEnvironment', () => {
       DB_DATABASE: 'bdtecnico',
       NODE_ENV: 'production',
     })).toThrow('MAIL_ENABLED must be true in production');
+  });
+
+  it('requires complete Cloudinary credentials when remote storage is enabled', () => {
+    const base = {
+      DB_HOST: '127.0.0.1',
+      DB_USERNAME: 'database_user',
+      DB_DATABASE: 'bdtecnico',
+    };
+    expect(() => validateEnvironment({ ...base, STORAGE_PROVIDER: 'otro' })).toThrow('STORAGE_PROVIDER');
+    expect(() => validateEnvironment({ ...base, STORAGE_PROVIDER: 'cloudinary' })).toThrow('Cloudinary credentials');
+    expect(validateEnvironment({
+      ...base,
+      STORAGE_PROVIDER: 'cloudinary',
+      CLOUDINARY_CLOUD_NAME: 'nube',
+      CLOUDINARY_API_KEY: 'clave',
+      CLOUDINARY_API_SECRET: 'secreto',
+    }).STORAGE_PROVIDER).toBe('cloudinary');
   });
 });

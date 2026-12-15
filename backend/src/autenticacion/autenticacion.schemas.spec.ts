@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cambiarEstadoUsuarioSchema, configurarPropietarioSchema, consultarBitacoraSchema, crearUsuarioSchema } from './autenticacion.schemas.js';
 
 describe('esquemas de gestion de usuarios', () => {
-  it.each(['propietario', 'editor', 'redactor', 'tecnico'])('acepta el rol %s', (rol) => {
+  it.each(['propietario', 'editor', 'redactor'])('acepta el rol %s', (rol) => {
     const resultado = crearUsuarioSchema.safeParse({
       nombreUsuario: `usuario_${rol}`,
       correo: `${rol}@example.com`,
@@ -10,6 +10,12 @@ describe('esquemas de gestion de usuarios', () => {
       rol,
     });
     expect(resultado.success).toBe(true);
+  });
+
+  it('exige una ficha técnica para una cuenta de técnico', () => {
+    const base = { nombreUsuario: 'tecnico', correo: 'tecnico@example.com', contrasena: 'Temporal2026', rol: 'tecnico' };
+    expect(crearUsuarioSchema.safeParse(base).success).toBe(false);
+    expect(crearUsuarioSchema.safeParse({ ...base, tecnicoCodigo: 'TEC001' }).success).toBe(true);
   });
 
   it('rechaza un rol que no esta autorizado', () => {

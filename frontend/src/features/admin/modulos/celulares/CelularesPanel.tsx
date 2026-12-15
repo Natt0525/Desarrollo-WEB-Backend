@@ -430,7 +430,7 @@ export default function CelularesPanel({
         <NavegacionAdmin activo="celulares" alCambiar={alCambiarModulo} alSalir={alSalir} iconosSvg />
         <section className="sales-workspace">
           <header className="sales-topbar">
-            <div><h1>Inventario de celulares</h1><span>Datos persistentes de bdtecnico2</span></div>
+            <div><h1>Inventario de celulares</h1><span>Datos persistentes de bdtecnico4</span></div>
             <div className="sales-top-actions">
               {!cargando && !errorCarga && <button type="button" onClick={() => setRegistrando(true)}>+ Registrar celular</button>}
               <button className="exit-dashboard" type="button" onClick={alSalir}>Salir</button>

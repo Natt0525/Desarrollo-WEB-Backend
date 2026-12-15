@@ -7,6 +7,7 @@ import { OrdenReparacion, type EstadoOrden } from '../ganancias/orden-reparacion
 import { PagoReparacion } from '../ganancias/pago-reparacion.entity.js';
 import { TrabajoReparacion } from '../ganancias/trabajo-reparacion.entity.js';
 import { Tecnico } from '../tecnicos/tecnico.entity.js';
+import { eliminarImagenesPrivadas } from '../archivos/almacenamiento-imagenes.js';
 import { guardarFotosOrden, leerFotoOrden } from './almacenamiento-fotos-orden.js';
 import { FotoOrden } from './foto-orden.entity.js';
 import type { ActualizarOrdenDto, ActualizarTrabajoDto, ConsultarOrdenesDto, CrearOrdenDto, CrearPresupuestoDto, CrearTrabajoDto, RegistrarPagoDto, ResponderPresupuestoDto } from './ordenes.schemas.js';
@@ -37,6 +38,25 @@ export class OrdenesService {
       query.andWhere('(orden.codigo LIKE :buscar OR cliente.nombre LIKE :buscar OR cliente.telefono LIKE :buscar OR orden.marca LIKE :buscar OR orden.modelo LIKE :buscar OR orden.falla_reportada LIKE :buscar)', { buscar: `%${consulta.buscar}%` });
     }
     return Promise.all((await query.getMany()).map((orden) => this.presentar(orden, false)));
+  }
+
+  async listarAsignados(usuarioId: string) {
+    const trabajos = await this.dataSource.getRepository(TrabajoReparacion).createQueryBuilder('trabajo')
+      .innerJoinAndSelect('trabajo.tecnico', 'tecnico')
+      .innerJoinAndSelect('trabajo.orden', 'orden')
+      .innerJoinAndSelect('orden.cliente', 'cliente')
+      .where('tecnico.usuario_id = :usuarioId', { usuarioId })
+      .andWhere('tecnico.activo = true').andWhere('tecnico.fecha_baja IS NULL')
+      .andWhere('trabajo.fecha_baja IS NULL').andWhere('orden.fecha_baja IS NULL')
+      .orderBy('orden.fecha_recepcion', 'DESC').getMany();
+    return trabajos.map((trabajo) => ({
+      id: trabajo.id, descripcion: trabajo.descripcion, estado: trabajo.estado, diagnostico: trabajo.diagnostico,
+      ordenCodigo: trabajo.orden.codigo, clienteNombre: trabajo.orden.cliente.nombre,
+      equipo: `${trabajo.orden.marca} ${trabajo.orden.modelo}`, fallaReportada: trabajo.orden.fallaReportada,
+      accesorios: trabajo.orden.accesorios, ubicacion: trabajo.orden.ubicacion,
+      siguientePaso: trabajo.orden.siguientePaso, fechaRecepcion: trabajo.orden.fechaRecepcion.toISOString(),
+      fechaPrometida: trabajo.orden.fechaPrometida?.toISOString() ?? null,
+    }));
   }
 
   async obtener(codigo: string) {
@@ -170,7 +190,12 @@ export class OrdenesService {
   async agregarFotos(codigo: string, tipo: FotoOrden['tipo'], archivos: ArchivoSubido[]) {
     const orden = await this.buscarEntidad(codigo);
     const guardadas = await guardarFotosOrden(archivos);
-    await this.fotos.save(guardadas.map((foto) => this.fotos.create({ ordenId: orden.id, tipo, ...foto, esPrivada: true })));
+    try {
+      await this.fotos.save(guardadas.map((foto) => this.fotos.create({ ordenId: orden.id, tipo, ...foto, esPrivada: true })));
+    } catch (error) {
+      await eliminarImagenesPrivadas(guardadas.map(({ ruta }) => ruta));
+      throw error;
+    }
     return this.obtener(codigo);
   }
 

@@ -1,8 +1,7 @@
 -- ZION TECH - esquema inicial completamente en español
--- Motor objetivo: MySQL 8.0+. Base esperada: bdtecnico2.
+-- Motor objetivo: MySQL 8.0+ o MariaDB compatible.
 -- Los nombres no llevan tildes para evitar problemas de compatibilidad.
 
-USE bdtecnico2;
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 

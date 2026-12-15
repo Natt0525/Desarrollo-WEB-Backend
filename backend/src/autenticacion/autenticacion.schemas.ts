@@ -10,17 +10,27 @@ export const loginSchema = z.object({
   recordar: z.boolean().optional().default(false),
 });
 
-export const crearUsuarioSchema = z.object({
+const crearUsuarioBaseSchema = z.object({
   nombreUsuario: z.string().trim().min(3).max(80).regex(/^[a-zA-Z0-9._-]+$/, 'El usuario contiene caracteres no permitidos.'),
   correo: z.string().trim().email().max(190).nullable().optional(),
   contrasena,
   rol: z.enum(['propietario', 'editor', 'redactor', 'tecnico']),
+  tecnicoCodigo: z.string().regex(/^TEC\d{3,}$/).optional(),
+});
+
+export const crearUsuarioSchema = crearUsuarioBaseSchema.superRefine((datos, contexto) => {
+  if (datos.rol === 'tecnico' && !datos.tecnicoCodigo) {
+    contexto.addIssue({ code: 'custom', path: ['tecnicoCodigo'], message: 'Selecciona la ficha técnica que corresponde a esta cuenta.' });
+  }
+  if (datos.rol !== 'tecnico' && datos.tecnicoCodigo) {
+    contexto.addIssue({ code: 'custom', path: ['tecnicoCodigo'], message: 'La ficha técnica solo corresponde a una cuenta de técnico.' });
+  }
 });
 
 export const cambiarEstadoUsuarioSchema = z.object({ activo: z.boolean() });
 export const idUsuarioSchema = z.string().regex(/^\d+$/, 'El identificador de usuario no es valido.');
 
-export const configurarPropietarioSchema = crearUsuarioSchema.omit({ rol: true }).extend({
+export const configurarPropietarioSchema = crearUsuarioBaseSchema.omit({ rol: true, tecnicoCodigo: true }).extend({
   tokenConfiguracion: z.string().min(32, 'El secreto de configuración debe tener al menos 32 caracteres.').max(512),
 });
 export const solicitarRecuperacionSchema = z.object({ usuario: z.string().trim().min(1).max(190) });

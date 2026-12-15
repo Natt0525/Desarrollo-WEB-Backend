@@ -29,6 +29,7 @@ import type {
   SolicitarRecuperacionDto,
 } from './autenticacion.schemas.js';
 import { CorreoRecuperacionService } from './correo-recuperacion.service.js';
+import { Tecnico } from '../tecnicos/tecnico.entity.js';
 import {
   clasificarContrasena,
   derivarContrasena,
@@ -113,26 +114,43 @@ export class AutenticacionService {
   async crearUsuario(datos: CrearUsuarioDto) {
     const fortaleza = clasificarContrasena(datos.contrasena);
     if (fortaleza === 'debil') throw new BadRequestException('Usa una contraseña intermedia o fuerte con mayúsculas, minúsculas y números.');
-    const duplicado = await this.usuarios.createQueryBuilder('usuario')
-      .where('LOWER(usuario.nombreUsuario) = LOWER(:nombre)', { nombre: datos.nombreUsuario })
-      .orWhere(datos.correo ? 'LOWER(usuario.correo) = LOWER(:correo)' : '1 = 0', { correo: datos.correo })
-      .getOne();
-    if (duplicado) throw new ConflictException('El usuario o correo ya está registrado.');
-    const rol = await this.roles.findOneBy({ nombre: datos.rol });
-    if (!rol) throw new NotFoundException('El rol solicitado no existe.');
-    const usuario = await this.usuarios.save(this.usuarios.create({
-      nombreUsuario: datos.nombreUsuario,
-      correo: datos.correo || null,
-      hashContrasena: await derivarContrasena(datos.contrasena),
-      fortalezaContrasena: fortaleza,
-      intentosFallidos: 0,
-      bloqueadoHasta: null,
-      activo: true,
-      ultimoAcceso: null,
-      fechaBaja: null,
-      roles: [rol],
-    }));
-    return this.presentarUsuario(usuario);
+    const hashContrasena = await derivarContrasena(datos.contrasena);
+    return this.usuarios.manager.transaction(async (gestor) => {
+      const usuarios = gestor.getRepository(Usuario);
+      const duplicado = await usuarios.createQueryBuilder('usuario')
+        .where('LOWER(usuario.nombreUsuario) = LOWER(:nombre)', { nombre: datos.nombreUsuario })
+        .orWhere(datos.correo ? 'LOWER(usuario.correo) = LOWER(:correo)' : '1 = 0', { correo: datos.correo })
+        .getOne();
+      if (duplicado) throw new ConflictException('El usuario o correo ya está registrado.');
+      const rol = await gestor.getRepository(Rol).findOneBy({ nombre: datos.rol });
+      if (!rol) throw new NotFoundException('El rol solicitado no existe.');
+      let tecnico: Tecnico | null = null;
+      if (datos.tecnicoCodigo) {
+        tecnico = await gestor.getRepository(Tecnico).createQueryBuilder('tecnico')
+          .where('tecnico.codigo = :codigo', { codigo: datos.tecnicoCodigo })
+          .andWhere('tecnico.activo = true').andWhere('tecnico.fecha_baja IS NULL')
+          .setLock('pessimistic_write').getOne();
+        if (!tecnico) throw new NotFoundException('Técnico activo no encontrado.');
+        if (tecnico.usuarioId) throw new ConflictException('Esta ficha técnica ya está vinculada a otra cuenta.');
+      }
+      const usuario = await usuarios.save(usuarios.create({
+        nombreUsuario: datos.nombreUsuario,
+        correo: datos.correo || null,
+        hashContrasena,
+        fortalezaContrasena: fortaleza,
+        intentosFallidos: 0,
+        bloqueadoHasta: null,
+        activo: true,
+        ultimoAcceso: null,
+        fechaBaja: null,
+        roles: [rol],
+      }));
+      if (tecnico) {
+        tecnico.usuarioId = usuario.id;
+        await gestor.getRepository(Tecnico).save(tecnico);
+      }
+      return this.presentarUsuario(usuario);
+    });
   }
 
   async listarUsuarios() {

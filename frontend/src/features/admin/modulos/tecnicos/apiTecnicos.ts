@@ -3,6 +3,7 @@ import type { DatosTecnico, EspecialidadTecnica, Tecnico } from './modelo'
 
 type TecnicoApi = {
   codigo: string
+  usuarioId: string | null
   nombre: string
   cargo: string
   especialidad: EspecialidadTecnica
@@ -13,6 +14,7 @@ type TecnicoApi = {
 function adaptarTecnico(tecnico: TecnicoApi): Tecnico {
   return {
     codigo: tecnico.codigo,
+    usuarioId: tecnico.usuarioId,
     nombre: tecnico.nombre,
     cargo: tecnico.cargo,
     especialidad: tecnico.especialidad,

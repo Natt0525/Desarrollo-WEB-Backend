@@ -1,5 +1,4 @@
 -- Autenticacion persistente para ZION TECH.
-USE bdtecnico2;
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 

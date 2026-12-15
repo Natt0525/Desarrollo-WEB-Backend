@@ -83,8 +83,12 @@ function PaginaInicio({ alAbrirAdmin }: Propiedades) {
             <i />
             <span>Acceso</span>
           </button>
-          <a className="header-action" href="#contacto">
-            Escríbenos <IconoFlecha />
+          <a
+            className="header-action"
+            href="#contacto"
+            aria-label="Escríbenos"
+          >
+            <span>Escríbenos</span> <IconoFlecha />
           </a>
         </div>
       </header>

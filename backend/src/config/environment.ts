@@ -53,6 +53,7 @@ export function validateEnvironment(
     'DB_LOGGING',
     'false',
   );
+  validated.DB_SSL = readBoolean(validated.DB_SSL, 'DB_SSL', false);
   validated.NODE_ENV = readString(validated.NODE_ENV, 'NODE_ENV', 'development');
   if (!['development', 'test', 'production'].includes(validated.NODE_ENV as string)) {
     throw new Error('NODE_ENV must be development, test or production.');
@@ -74,6 +75,17 @@ export function validateEnvironment(
   validated.MAIL_USER = readString(validated.MAIL_USER, 'MAIL_USER', '');
   validated.MAIL_PASSWORD = readString(validated.MAIL_PASSWORD, 'MAIL_PASSWORD', '');
   validated.MAIL_FROM = readString(validated.MAIL_FROM, 'MAIL_FROM', '');
+  validated.STORAGE_PROVIDER = readString(validated.STORAGE_PROVIDER, 'STORAGE_PROVIDER', 'local');
+  if (!['local', 'cloudinary'].includes(validated.STORAGE_PROVIDER as string)) {
+    throw new Error('STORAGE_PROVIDER must be local or cloudinary.');
+  }
+  validated.CLOUDINARY_CLOUD_NAME = readString(validated.CLOUDINARY_CLOUD_NAME, 'CLOUDINARY_CLOUD_NAME', '');
+  validated.CLOUDINARY_API_KEY = readString(validated.CLOUDINARY_API_KEY, 'CLOUDINARY_API_KEY', '');
+  validated.CLOUDINARY_API_SECRET = readString(validated.CLOUDINARY_API_SECRET, 'CLOUDINARY_API_SECRET', '');
+  if (validated.STORAGE_PROVIDER === 'cloudinary'
+    && (!validated.CLOUDINARY_CLOUD_NAME || !validated.CLOUDINARY_API_KEY || !validated.CLOUDINARY_API_SECRET)) {
+    throw new Error('Cloudinary credentials are required when STORAGE_PROVIDER is cloudinary.');
+  }
   if (validated.MAIL_ENABLED === 'true' && (!validated.MAIL_USER || !validated.MAIL_PASSWORD)) {
     throw new Error('MAIL_USER and MAIL_PASSWORD are required when MAIL_ENABLED is true.');
   }

@@ -37,6 +37,9 @@ import { OrdenesModule } from './ordenes/ordenes.module.js';
         charset: 'utf8mb4',
         timezone: 'Z',
         logging: config.get<string>('DB_LOGGING') === 'true',
+        ssl: config.get<string>('DB_SSL') === 'true'
+          ? { rejectUnauthorized: true }
+          : undefined,
         retryAttempts: 3,
         retryDelay: 1_000,
       }),
