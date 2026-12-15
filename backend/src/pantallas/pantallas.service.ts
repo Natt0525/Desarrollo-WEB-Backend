@@ -67,7 +67,7 @@ export class PantallasService {
       const repositorio = manager.getRepository(Pantalla);
       const proveedor = await this.obtenerOCrearProveedor(manager, datos.proveedor);
       const pantalla = repositorio.create({
-        codigo: `TEMP-${crypto.randomUUID()}`,
+        codigo: `TMP-${crypto.randomUUID().slice(0, 16)}`,
         ...this.camposPersistentes(datos),
         proveedorId: proveedor.id,
         activo: true,

@@ -51,7 +51,7 @@ export class ClientesService {
     return this.dataSource.transaction(async (manager) => {
       const repositorio = manager.getRepository(Cliente);
       const cliente = repositorio.create({
-        codigo: `TEMP-${crypto.randomUUID()}`,
+        codigo: `TMP-${crypto.randomUUID().slice(0, 16)}`,
         nombre: datos.nombre,
         telefono: datos.telefono,
         correo: datos.correo || null,

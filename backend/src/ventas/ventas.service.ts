@@ -31,7 +31,7 @@ export class VentasService {
       });
       if (!cliente) {
         cliente = await clientes.save(clientes.create({
-          codigo: `TEMP-${crypto.randomUUID()}`,
+          codigo: `TMP-${crypto.randomUUID().slice(0, 16)}`,
           nombre: datos.cliente.nombre,
           telefono: datos.cliente.telefono,
           correo: null,
@@ -86,7 +86,7 @@ export class VentasService {
 
       const repositorioVentas = manager.getRepository(Venta);
       const venta = await repositorioVentas.save(repositorioVentas.create({
-        codigo: `TEMP-${crypto.randomUUID()}`,
+        codigo: `TMP-${crypto.randomUUID().slice(0, 16)}`,
         clienteId: cliente.id,
         vendedorUsuarioId: vendedor.id,
         estado: 'completada',

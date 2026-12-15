@@ -74,7 +74,7 @@ export class CelularesService {
     return this.dataSource.transaction(async (manager) => {
       const repositorio = manager.getRepository(Celular);
       const celular = repositorio.create({
-        codigo: `TEMP-${crypto.randomUUID()}`,
+        codigo: `TMP-${crypto.randomUUID().slice(0, 16)}`,
         ...this.camposPersistentes(datos),
         activo: true,
       });
