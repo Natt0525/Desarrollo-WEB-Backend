@@ -190,6 +190,10 @@
   footer p:last-child {
     justify-self: start;
   }
+  .public-footer-meta {
+    align-items: flex-start;
+    justify-self: start;
+  }
 }
 
 @media (max-width: 620px) {

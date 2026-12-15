@@ -371,3 +371,22 @@ footer p {
 footer p:last-child {
   justify-self: end;
 }
+.public-footer-meta {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  justify-self: end;
+  gap: 4px;
+}
+.public-footer-github {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #c9d0db;
+  font: 650 14px/1 var(--display);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+.public-footer-github:hover {
+  color: #ffffff;
+}

@@ -298,14 +298,25 @@ function PaginaInicio({ alAbrirAdmin }: Propiedades) {
         </section>
       </main>
 
-      <footer>
+      <footer className="public-footer">
         <div className="wordmark">
           <span>ZION</span>
           <i />
           <span>TECH</span>
         </div>
         <p>Reparación · Equipos revisados · Pantallas</p>
-        <p>Precios claros antes de reparar</p>
+        <div className="public-footer-meta">
+          <p>Precios claros antes de reparar</p>
+          <a
+            className="public-footer-github"
+            href="https://github.com/Natt0525/Desarrollo-WEB-Backend"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Ver el repositorio del proyecto en GitHub (abre en una pestaña nueva)"
+          >
+            GitHub
+          </a>
+        </div>
       </footer>
     </div>
   );
