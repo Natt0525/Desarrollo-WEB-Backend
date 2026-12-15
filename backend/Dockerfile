@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim AS dependencias
+FROM node:24.11.1-bookworm-slim AS dependencias
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ FROM dependencias AS compilacion
 COPY . .
 RUN npm run build
 
-FROM node:24-bookworm-slim AS produccion
+FROM node:24.11.1-bookworm-slim AS produccion
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
